@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+/*
+ * Brand colours of Bebras Mongolia (BEBRAS-WP1.1-BR03). Every colour on the
+ * site comes from these variables. Roughly 70% neutral, 20% blue, 10% accent.
+ */
+:root {
+  --bebras-primary: #123b70; /* menu, headings, buttons, links */
+  --bebras-accent: #f47c20; /* highlights; always with dark text */
+  --bebras-secondary: #ffcb47; /* marks and decoration */
+  --bebras-bg-blue: #eaf2fc; /* section backgrounds */
+  --bebras-bg-warm: #fff3e3; /* the children's area: answers, status */
+  --bebras-surface: #ffffff; /* cards, page background */
+  --bebras-text: #243247; /* body text */
+  --bebras-success: #27834a; /* right answer, with an icon and words */
+  --bebras-error: #c62828; /* wrong answer, errors, with an icon and words */
+
+  /*
+   * The six categories, 1–2 to 11–12 дугаар анги: fill and border colours from
+   * WP2.4 (WEB-IN01), which replace the earlier BR03 fills.
+   */
+  --bebras-category-1: #fdf3e5;
+  --bebras-category-1-edge: #f2c69b;
+  --bebras-category-2: #fcf1c4;
+  --bebras-category-2-edge: #ffd15b;
+  --bebras-category-3: #ebf2fb;
+  --bebras-category-3-edge: #a8bbd0;
+  --bebras-category-4: #dfeee9;
+  --bebras-category-4-edge: #8bbfa5;
+  --bebras-category-5: #e8e5f4;
+  --bebras-category-5-edge: #a7afca;
+  --bebras-category-6: #e2e8f1;
+  --bebras-category-6-edge: #849db9;
+}
+
+/*
+ * Design tokens, named for their role on the site. Every value is one of the
+ * brand variables above or a mix of them, so the site has no colour of its own.
+ */
+@theme {
+  --color-paper: var(--bebras-surface);
+  --color-mist: color-mix(in srgb, var(--bebras-bg-blue) 50%, white);
+  --color-line: color-mix(in srgb, var(--bebras-primary) 14%, white);
+  --color-ink: var(--bebras-text);
+  --color-ink-soft: color-mix(in srgb, var(--bebras-text) 82%, white);
+  --color-sky: var(--bebras-primary);
+  --color-sky-hover: color-mix(in srgb, var(--bebras-primary) 86%, white);
+  --color-sky-soft: var(--bebras-bg-blue);
+  --color-sky-pale: var(--bebras-bg-blue);
+  --color-beaver: var(--bebras-accent);
+  --color-beaver-hover: color-mix(in srgb, var(--bebras-accent) 82%, white);
+  --color-beaver-dark: color-mix(in srgb, var(--bebras-accent) 75%, black);
+  --color-gold: var(--bebras-secondary);
+  --color-gold-soft: var(--bebras-bg-warm);
+  --color-success: var(--bebras-success);
+  --color-error: var(--bebras-error);
+
+  /*
+   * Category fills and their borders (WP2.4). The grade is always written on
+   * them: colour is never the only cue.
+   */
+  --color-grade-1: var(--bebras-category-1);
+  --color-grade-2: var(--bebras-category-2);
+  --color-grade-3: var(--bebras-category-3);
+  --color-grade-4: var(--bebras-category-4);
+  --color-grade-5: var(--bebras-category-5);
+  --color-grade-6: var(--bebras-category-6);
+  --color-grade-1-edge: var(--bebras-category-1-edge);
+  --color-grade-2-edge: var(--bebras-category-2-edge);
+  --color-grade-3-edge: var(--bebras-category-3-edge);
+  --color-grade-4-edge: var(--bebras-category-4-edge);
+  --color-grade-5-edge: var(--bebras-category-5-edge);
+  --color-grade-6-edge: var(--bebras-category-6-edge);
+  /* Table header rows, as in the WP2.4 tables (#E2E8F1). */
+  --color-table-head: var(--bebras-category-6);
+
+  --font-display: var(--font-noto-sans);
+  --font-sans: var(--font-noto-sans);
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* A slow bob for the task stickers around the beaver. */
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}
+
+html {
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Headings in the brand blue; a colour class on a heading still wins. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-sky);
+  }
+}
+
+/* A blue focus ring; on blue backgrounds an outline-gold class overrides it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Long-form text on section and task pages. */
+@layer components {
+  .prose-mn {
+    max-width: 44rem;
+  }
+
+  .prose-mn > * + * {
+    margin-top: 1rem;
+  }
+
+  .prose-mn p,
+  .prose-mn li {
+    max-width: 66ch;
+  }
+
+  /* Headings stay within 24–40 px (BR03). */
+  .prose-mn h2 {
+    margin-top: 3rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.875rem;
+    font-weight: 600;
+  }
+
+  .prose-mn h3 {
+    margin-top: 2.25rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .prose-mn > h2:first-child,
+  .prose-mn > h3:first-child {
+    margin-top: 0;
+  }
+
+  .prose-mn ul,
+  .prose-mn ol {
+    padding-left: 1.4rem;
+  }
+
+  .prose-mn ul {
+    list-style: disc;
+  }
+
+  .prose-mn ol {
+    list-style: decimal;
+  }
+
+  .prose-mn li + li {
+    margin-top: 0.4rem;
+  }
+
+  .prose-mn li::marker {
+    color: var(--color-beaver);
+  }
+
+  .prose-mn a {
+    color: var(--color-sky);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  .prose-mn a:hover {
+    text-decoration-color: var(--color-beaver);
+  }
+
+  .prose-mn strong {
+    font-weight: 700;
+  }
+
+  .prose-mn code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--color-mist);
+    border-radius: 6px;
+    padding: 0.1em 0.35em;
+  }
+
+  .prose-mn table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+
+  .prose-mn th,
+  .prose-mn td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose-mn th {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
