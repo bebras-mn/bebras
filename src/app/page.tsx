@@ -11,10 +11,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GradeChip } from "@/components/ui/grade-chip";
 import { illustrations } from "@/components/ui/illustrated";
-import { registrationStatus, schedule } from "@/config/registration";
+import { registrationStatus } from "@/config/registration";
 import { siteConfig } from "@/config/site";
+import home from "@/content/cms/pages/home.json";
 import { ageGroups } from "@/content/groups";
 import { getTask, homeTaskPicks } from "@/content/tasks";
+import { vars } from "@/content/vars";
+import { Rich, RichInline } from "@/lib/rich-text";
 
 export default function HomePage() {
   return (
@@ -22,11 +25,10 @@ export default function HomePage() {
       <Hero />
       <Container className="mt-16 lg:mt-20">
         <SectionHeading
-          title="Ангилал"
-          more={{ href: "/contest", label: "Ангилалтай танилцах" }}
+          title={home.categories.title}
+          more={{ href: "/contest", label: home.categories.more }}
         >
-          Өөрийн ангийг сонгоорой. Сорилгын заавартай танилцаж, жишээ бодлого
-          бодоорой.
+          <RichInline text={home.categories.text} vars={vars} />
         </SectionHeading>
         <div className="mt-6">
           <CategoryCards />
@@ -42,30 +44,15 @@ export default function HomePage() {
           className="h-auto w-36 md:w-44"
         />
         <div>
-          <h2 className="text-[1.875rem] font-semibold">Бебрас гэж юу вэ?</h2>
+          <h2 className="text-[1.875rem] font-semibold">{home.about.title}</h2>
           {/* WP2.1 §3, in the final wording (as on /about), so parents see
               it is not a programming contest. */}
-          <p className="mt-3 max-w-[58ch]">
-            Бебрас нь сурагчдын логик болон тооцоолох сэтгэлгээг хөгжүүлэх
-            зорилготой компьютерын ухааны олон улсын сорилго юм. Сурагчид
-            сонирхолтой бодлого бодох замаар асуудлыг задлан шинжлэх, зүй
-            тогтлыг таних, мэдээллийг боловсруулах, шийдвэр гаргах чадвараа
-            хөгжүүлнэ. Бебрасын сорилгод оролцоход программчлалын мэдлэг
-            шаардахгүй.
-          </p>
-          <p className="mt-3 max-w-[58ch]">
-            Бебрасын сорилгыг анх 2004 онд Литва Улсад зохион байгуулж, 146
-            сургуулийн 3,470 сурагч оролцож байжээ. Улмаар дэлхийн олон оронд
-            түгэн дэлгэрч, 2014 онд 36 улсын 928 мянга орчим сурагч, 2024 онд 74
-            улсын 3.98 сая гаруй сурагч оролцсон бол 2025 онд 78 улсын 4.28 сая
-            гаруй сурагчийг хамарсан олон улсын сорилго болон өргөжжээ.
-          </p>
-          <p className="mt-3 max-w-[58ch]">
-            Монгол Улс 2026 оноос Бебрасын олон улсын сорилгод нэгдэж, монгол
-            сурагчид дэлхийн үе тэнгийнхэнтэйгээ хамтран сэтгэн бодох чадвараа
-            хөгжүүлэх боломжтой болж байна.
-          </p>
-          <MoreLink href="/about">Бебрасын тухай дэлгэрэнгүй</MoreLink>
+          <Rich
+            text={home.about.text}
+            vars={vars}
+            paragraphClassName="mt-3 max-w-[58ch]"
+          />
+          <MoreLink href="/about">{home.about.more}</MoreLink>
         </div>
       </Container>
 
@@ -73,10 +60,10 @@ export default function HomePage() {
 
       <Container className="mt-20 lg:mt-24">
         <SectionHeading
-          title="Жишээ бодлого"
-          more={{ href: "/tasks", label: "Бүх жишээ бодлого" }}
+          title={home.tasks.title}
+          more={{ href: "/tasks", label: home.tasks.more }}
         >
-          Өөрийн ангийн жишээ бодлогуудыг бодоорой.
+          <RichInline text={home.tasks.text} vars={vars} />
         </SectionHeading>
         <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-6">
           {ageGroups.map((group) => {
@@ -112,18 +99,18 @@ export default function HomePage() {
 
       <Container className="mt-20 grid gap-10 md:grid-cols-2 md:gap-16 lg:mt-24">
         <div className="border-t-2 border-ink pt-5">
-          <h2 className="text-[1.5rem] font-semibold">Сорилгын хуваарь</h2>
-          <p className="mt-2 max-w-[46ch]">{schedule.sentence}</p>
-          <MoreLink href="/register">Бүртгэл</MoreLink>
+          <h2 className="text-[1.5rem] font-semibold">{home.schedule.title}</h2>
+          <p className="mt-2 max-w-[46ch]">
+            <RichInline text={home.schedule.text} vars={vars} />
+          </p>
+          <MoreLink href="/register">{home.schedule.more}</MoreLink>
         </div>
         <div className="border-t-2 border-ink pt-5">
-          <h2 className="text-[1.5rem] font-semibold">
-            Эцэг эх, асран хамгаалагчдад
-          </h2>
+          <h2 className="text-[1.5rem] font-semibold">{home.parents.title}</h2>
           <p className="mt-2 max-w-[46ch]">
-            Оролцоо, бүртгэл, үнэлгээний мэдээлэлтэй танилцаарай.
+            <RichInline text={home.parents.text} vars={vars} />
           </p>
-          <MoreLink href="/faq">Түгээмэл асуулт</MoreLink>
+          <MoreLink href="/faq">{home.parents.more}</MoreLink>
         </div>
       </Container>
     </>
@@ -143,13 +130,12 @@ function Hero() {
             {siteConfig.tagline}
           </p>
           <p className="mt-5 max-w-[44ch] text-lg text-ink-soft">
-            1–12 дугаар ангийн сурагчид сонирхолтой бодлого бодож, логик болон
-            тооцоолох сэтгэлгээгээ хөгжүүлнэ. Программчлалын мэдлэг шаардахгүй.
+            <RichInline text={home.hero.text} vars={vars} />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <MainAction built={registrationStatus()} />
             <Link href="/tasks" className={buttonVariants()}>
-              Жишээ бодлого
+              {home.hero.tasksButton}
             </Link>
           </div>
         </div>

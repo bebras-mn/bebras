@@ -1,0 +1,823 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Sveltia CMS at https://minj.mn/admin/ edits the JSON files in
+# src/content/cms/. Every save is a commit to main; Cloudflare then rebuilds
+# and publishes the site within a few minutes. Setup and sign-in: README,
+# "Editing content (/admin)". Labels and hints are in Mongolian for the
+# organiser.
+#
+# Text fields are Markdown, read by src/lib/rich-text.tsx. {placeholders} in
+# them are filled by src/content/vars.tsx; keep the hints below in step.
+
+backend:
+  name: github
+  repo: bebras-mn/bebras
+  branch: main
+  # Sign-in through Sveltia CMS Additions, a Worker on our Cloudflare account:
+  # username and password for the organiser's people, Sign In with GitHub for
+  # developers (README). Uncomment once it is deployed:
+  # auth_type: additions
+  # base_url: https://sveltia-cms-additions.<SUBDOMAIN>.workers.dev
+  commit_messages:
+    update: "Засвар: {{slug}} ({{author-name}})"
+
+site_url: https://minj.mn
+display_url: https://minj.mn
+
+# Nothing is uploaded through the CMS yet, but it needs a media folder.
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  # ---------------------------------------------------------------- pages
+  - name: pages
+    label: Хуудаснууд
+    description: "Сайтын хуудас бүрийн текст. Хадгалсны дараа сайт 2–3 минутад шинэчлэгдэнэ. Жишээ бодлогууд өөрсдөө (зураг, хариулт) кодонд байдаг тул энд засагдахгүй."
+    editor:
+      preview: false
+    files:
+      - name: home
+        label: Нүүр
+        file: src/content/cms/pages/home.json
+        fields:
+          - name: hero
+            label: Дээд хэсэг
+            widget: object
+            fields:
+              - name: text
+                label: Уриан доорх өгүүлбэр
+                widget: text
+              - name: tasksButton
+                label: Цэнхэр товчны нэр
+                widget: string
+              - name: bubble
+                label: Минжийн хэлж буй үг
+                widget: text
+                hint: "Шинэ мөрөнд шилжүүлэх бол Enter дарна."
+          - name: categories
+            label: Ангилал
+            widget: object
+            fields: &section_fields
+              - { name: title, label: Гарчиг, widget: string }
+              - {
+                  name: text,
+                  label: Текст,
+                  widget: markdown,
+                  buttons:
+                    &md_buttons [
+                      bold,
+                      italic,
+                      link,
+                      heading-two,
+                      heading-three,
+                      bulleted-list,
+                      numbered-list,
+                    ],
+                  editor_components: [],
+                }
+              - { name: more, label: Холбоосын нэр, widget: string }
+          - name: about
+            label: Бебрас гэж юу вэ?
+            widget: object
+            fields: *section_fields
+          - name: benefits
+            label: Ач холбогдол
+            widget: object
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - name: items
+                label: Ач холбогдлууд
+                widget: list
+                min: 1
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: Нэр, widget: string }
+                  - name: icon
+                    label: Дүрс
+                    widget: select
+                    options:
+                      - { label: Шийдвэр, value: logic }
+                      - { label: Зөв тэмдэг, value: solved }
+                      - { label: Санаа, value: idea }
+                      - { label: Алхмууд, value: steps }
+                      - { label: Зүй тогтол, value: pattern }
+                      - { label: Өгөгдөл, value: data }
+              - { name: closing, label: Төгсгөлийн өгүүлбэр, widget: string }
+          - name: tasks
+            label: Жишээ бодлого
+            widget: object
+            fields: *section_fields
+          - name: schedule
+            label: Сорилгын хуваарь
+            widget: object
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - name: text
+                label: Текст
+                widget: markdown
+                buttons: *md_buttons
+                editor_components: []
+                hint: &vars_hint "{…} хаалтанд буй үгийг сайт огноо, тоогоор солино; тэдгээрийг өөрчлөхгүй үлдээнэ үү. {scheduleSentence} — хуваарийн өгүүлбэр, {registrationDates}, {contestDates} — огноо, {youngerTasks}, {olderTasks} — бодлогын тоо, {minutesByGrade} — хугацаа, {startScore} — эхлэх оноо."
+              - { name: more, label: Холбоосын нэр, widget: string }
+          - name: parents
+            label: Эцэг эх, асран хамгаалагчдад
+            widget: object
+            fields: *section_fields
+
+      - name: about
+        label: Бебрас гэж юу вэ?
+        file: src/content/cms/pages/about.json
+        fields:
+          - &title { name: title, label: Гарчиг, widget: string }
+          - &lead
+            name: lead
+            label: Гарчгийн доорх өгүүлбэр
+            widget: text
+            required: false
+          - &description
+            name: description
+            label: Хайлтын тайлбар
+            widget: text
+            hint: "Google зэрэг хайлт болон холбоос хуваалцахад харагдах товч тайлбар."
+          - {
+              name: intro,
+              label: Эхний хэсэг,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+          - {
+              name: introLink,
+              label: Жишээ бодлогын холбоосын нэр,
+              widget: string,
+            }
+          - {
+              name: mongolia,
+              label: Бебрас Монгол,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+          - {
+              name: symbol,
+              label: Бебрасын бэлгэдэл,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+          - {
+              name: thinking,
+              label: Тооцоолох сэтгэлгээ,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+          - name: schedule
+            label: Сорилгын хуваарь
+            widget: object
+            fields: &block_fields
+              - { name: title, label: Гарчиг, widget: string }
+              - {
+                  name: text,
+                  label: Текст,
+                  widget: markdown,
+                  hint: *vars_hint,
+                  buttons: *md_buttons,
+                  editor_components: [],
+                }
+          - name: tasks
+            label: Жишээ бодлого
+            widget: object
+            fields: *block_fields
+          - name: awards
+            label: Шагнал, урамшуулал
+            widget: object
+            hint: "«Сайтын мэдээлэл → Батлагдсан дүрэм» дотор шагналын дүрэм батлагдсан үед л харагдана."
+            fields: *block_fields
+
+      - name: about-history
+        label: Монголын Бебрасын түүх
+        file: src/content/cms/pages/about-history.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: milestones
+            label: Он дарааллаар
+            widget: list
+            min: 1
+            summary: "{{fields.year}} — {{fields.text}}"
+            hint: "Хамгийн сүүлийнх нь доор. Зохион байгуулагч баталсан мэдээллийг л нэмнэ."
+            fields:
+              - { name: year, label: Он, widget: string }
+              - { name: text, label: Текст, widget: text }
+
+      - name: about-community
+        label: Бебрасын бодлогын онцлог
+        file: src/content/cms/pages/about-community.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: text,
+              label: Текст,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+
+      - name: contest
+        label: Ангилал
+        file: src/content/cms/pages/contest.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: topicLabel,
+              label: "«Жишээ сэдэв» гэсэн бичиг",
+              widget: string,
+            }
+          - {
+              name: tasksLabel,
+              label: "«Жишээ бодлого» гэсэн бичиг",
+              widget: string,
+            }
+          - {
+              name: instructionsLink,
+              label: Зааврын холбоосын нэр,
+              widget: string,
+            }
+          - name: categories
+            label: Ангилал бүрийн жишээ сэдэв
+            widget: object
+            fields:
+              - { name: pre-primary, label: 1–2 дугаар анги, widget: text }
+              - { name: primary, label: 3–4 дүгээр анги, widget: text }
+              - { name: benjamins, label: 5–6 дугаар анги, widget: text }
+              - { name: cadets, label: 7–8 дугаар анги, widget: text }
+              - { name: juniors, label: 9–10 дугаар анги, widget: text }
+              - { name: seniors, label: 11–12 дугаар анги, widget: text }
+
+      - name: contest-format
+        label: Сорилгын бүтэц
+        file: src/content/cms/pages/contest-format.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: tableNote
+            label: Хүснэгтийн доорх тэмдэглэл
+            widget: text
+            required: false
+          - name: afterTable
+            label: Хүснэгтийн дараах өгүүлбэр
+            widget: text
+            required: false
+          - {
+              name: text,
+              label: Текст,
+              widget: markdown,
+              hint: *vars_hint,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+
+      - name: contest-instructions
+        label: Сорилгод оролцох заавар
+        file: src/content/cms/pages/contest-instructions.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: grade
+            label: Анги бүрийн зааврын хуудас
+            widget: object
+            hint: "Зургаан ангийн хуудаст ижил текст гарна. {grade} — анги, {countAndTime} — бодлогын тоо ба хугацаа, {score} — эхлэх оноо, {perLevel} — түвшин бүрийн бодлогын тоо."
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - {
+                  name: pageTitle,
+                  label: Хөтчийн цонхны гарчиг,
+                  widget: string,
+                }
+              - { name: description, label: Хайлтын тайлбар, widget: text }
+              - { name: startScore, label: Эхлэх оноо, widget: string }
+              - {
+                  name: greetingYounger,
+                  label: 1–4 дүгээр ангийн мэндчилгээ,
+                  widget: string,
+                }
+              - {
+                  name: greetingOlder,
+                  label: 5–12 дугаар ангийн мэндчилгээ,
+                  widget: string,
+                }
+              - {
+                  name: greeting,
+                  label: Мэндчилгээний дараах өгүүлбэр,
+                  widget: string,
+                }
+              - { name: tasks, label: Бодлогын тоо, widget: string }
+              - {
+                  name: unanswered,
+                  label: Оноон хүснэгтийн доорх өгүүлбэр,
+                  widget: text,
+                }
+              - name: steps
+                label: Алхмууд
+                widget: list
+                min: 1
+                field: { name: step, label: Алхам, widget: string }
+              - { name: goodLuck, label: Ерөөл, widget: string }
+              - { name: button, label: Товчны нэр, widget: string }
+
+      - name: contest-scoring
+        label: Үнэлгээний аргачлал
+        file: src/content/cms/pages/contest-scoring.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: startScore,
+              label: Эхлэх оноо,
+              widget: text,
+              hint: *vars_hint,
+            }
+          - { name: exampleLabel, label: "«Жишээ» гэсэн бичиг", widget: string }
+          - name: example
+            label: Жишээ
+            widget: text
+            hint: "Ард нь «= 45 + 4 × 6 …» гэсэн тооцоо автоматаар гарна. Тоонууд (4 хялбар, 3 дунд, 1 хүнд зөв, 1 хялбар буруу) тооцоотой таарах ёстой тул өөрчлөх бол хөгжүүлэгчид хандана уу."
+
+      - name: contest-awards
+        label: Сертификат ба гүйцэтгэлийн тайлан
+        file: src/content/cms/pages/contest-awards.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: text,
+              label: Текст,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+
+      - name: contest-topics
+        label: Сэдвийн агуулга
+        file: src/content/cms/pages/contest-topics.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: skillsIntro
+            label: Чадваруудын өмнөх текст
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+          - name: skills
+            label: Тооцоолох сэтгэлгээний чадварууд
+            widget: list
+            min: 1
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Нэр, widget: string }
+              - { name: what, label: Юу вэ, widget: text }
+              - { name: spot, label: Бодлогод хэрхэн илэрдэг, widget: text }
+              - name: example
+                label: Жишээ бодлого
+                widget: select
+                required: false
+                options:
+                  - {
+                      label: Харь гарагийн оршин суугчид,
+                      value: alien-residents,
+                    }
+                  - { label: Хүүхэлдэйн кино, value: animation }
+                  - { label: Минжийн далан, value: beaver-dam }
+                  - {
+                      label: Касториагийн үүлэн сүлжээ,
+                      value: cloud-of-castoria,
+                    }
+                  - { label: Минжийн хувцаслах дүрэм, value: dress-code }
+                  - { label: Түргэн угаалгын газар, value: fast-laundry }
+                  - { label: Найзууд, value: friends }
+                  - { label: Цаас нугалах, value: paper-folding }
+                  - { label: Нууц үг шалгах автомат, value: password-machine }
+                  - { label: Далайн дээрэмчин, value: pirates }
+                  - { label: Ургамлын амьдрал, value: plant-life }
+                  - { label: Чийдэнгийн программ, value: programming-lamps }
+                  - { label: Бөмбөлөг хэлбэртэй робот, value: spherical-robot }
+                  - { label: Усан хангамж, value: water-supply }
+          - {
+              name: exampleLabel,
+              label: "«Жишээ бодлого» гэсэн бичиг",
+              widget: string,
+            }
+          - name: topicsIntro
+            label: Сэдвийн ангиллын өмнөх текст
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+          - name: closing
+            label: Төгсгөлийн өгүүлбэр
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+            required: false
+
+      - name: tasks
+        label: Жишээ бодлого
+        file: src/content/cms/pages/tasks.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: instructionsLink,
+              label: Зааврын холбоосын нэр,
+              widget: string,
+            }
+          - {
+              name: gradeQuestion,
+              label: Ангиллын дээрх асуулт,
+              widget: string,
+            }
+
+      - name: tasks-about
+        label: Бебрасын бодлого гэж юу вэ?
+        file: src/content/cms/pages/tasks-about.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - {
+              name: text,
+              label: Текст,
+              widget: markdown,
+              buttons: *md_buttons,
+              editor_components: [],
+            }
+          - name: teachers
+            label: Багш нарт (нээгддэг хэсэг)
+            widget: object
+            fields:
+              - { name: summary, label: Асуулт, widget: string }
+              - name: text
+                label: Текст
+                widget: markdown
+                buttons: *md_buttons
+                editor_components: []
+                required: false
+                hint: "Хоосон бол энэ хэсэг харагдахгүй."
+
+      - name: register
+        label: Бүртгэл
+        file: src/content/cms/pages/register.json
+        fields:
+          - *title
+          - *lead
+          - name: description
+            label: Хайлтын тайлбар
+            widget: text
+            hint: *vars_hint
+          - name: status
+            label: Төлөв
+            widget: object
+            hint: "Өнөөдрийн огнооноос хамаарч нэг нь гарчиг болж харагдана. {registrationOpens} — бүртгэл эхлэх огноо. Огноо, холбоосыг «Сайтын мэдээлэл → Бүртгэл, сорилгын огноо» дотроос засна."
+            fields:
+              - { name: before, label: Бүртгэл эхлээгүй, widget: string }
+              - { name: open, label: Бүртгэл нээлттэй, widget: string }
+              - { name: closed, label: Бүртгэл дууссан, widget: string }
+              - { name: contest, label: Сорилго болж байна, widget: string }
+              - { name: after, label: Сорилго дууссан, widget: string }
+          - name: noLink
+            label: Холбоос байхгүй үеийн текст
+            widget: text
+          - {
+              name: registrationTile,
+              label: Бүртгэлийн огнооны нэр,
+              widget: string,
+            }
+          - { name: contestTile, label: Сорилгын огнооны нэр, widget: string }
+
+      - name: faq
+        label: Түгээмэл асуулт
+        file: src/content/cms/pages/faq.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: items
+            label: Асуулт, хариулт
+            widget: list
+            min: 1
+            collapsed: true
+            summary: "{{fields.q}}"
+            hint: "Хариултгүй асуулт сайтад харагдахгүй. Чирж дарааллыг өөрчилнө."
+            fields:
+              - { name: q, label: Асуулт, widget: string }
+              - name: a
+                label: Хариулт
+                widget: markdown
+                buttons: *md_buttons
+                editor_components: []
+                required: false
+                hint: *vars_hint
+          - name: notFound
+            label: Төгсгөлийн өгүүлбэр
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+            required: false
+
+      - name: contact
+        label: Холбоо барих
+        file: src/content/cms/pages/contact.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: labels
+            label: Талбаруудын нэр
+            widget: object
+            hint: "Утас, и-мэйл, хаягийг «Сайтын мэдээлэл → Холбоо барих» дотроос засна."
+            fields:
+              - { name: organizer, label: Зохион байгуулагч, widget: string }
+              - { name: person, label: Холбоо барих хүн, widget: string }
+              - { name: phone, label: Утас, widget: string }
+              - { name: email, label: И-мэйл, widget: string }
+              - { name: address, label: Хаяг, widget: string }
+          - name: noDetails
+            label: Холбоо барих мэдээлэл байхгүй үеийн текст
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+
+      - name: privacy
+        label: Нууцлалын бодлого
+        file: src/content/cms/pages/privacy.json
+        fields:
+          - *title
+          - *lead
+          - *description
+          - name: text
+            label: Текст
+            widget: markdown
+            buttons: *md_buttons
+            editor_components: []
+            hint: "{registrationSite} — бүртгэлийн сайтын холбоос."
+
+  # ---------------------------------------------------------------- data
+  - name: settings
+    label: Сайтын мэдээлэл
+    description: "Огноо, тоо, холбоо барих мэдээлэл. Нэг газар засахад бүх хуудас шинэчлэгдэнэ."
+    editor:
+      preview: false
+    files:
+      - name: registration
+        label: Бүртгэл, сорилгын огноо
+        file: src/content/cms/registration.json
+        fields:
+          - name: registrationLink
+            label: Цахим бүртгэлийн холбоос
+            widget: string
+            required: false
+            hint: "Бүртгэл нээлттэй үед «Бүртгүүлэх» товч энэ холбоосыг нээнэ. Холбоос байхгүй бол хоосон үлдээнэ."
+            pattern:
+              - '^(https?://)?[^\s/.]+(\.[^\s/.]+)+(/\S*)?$'
+              - "Холбоос буруу байна. Жишээ: https://burtgel.minj.mn/"
+          - name: contestLink
+            label: Сорилгын системийн холбоос
+            widget: string
+            required: false
+            hint: "Сорилгын өдрүүдэд «Сорилгод нэвтрэх» товч энэ холбоосыг нээнэ."
+            pattern:
+              - '^(https?://)?[^\s/.]+(\.[^\s/.]+)+(/\S*)?$'
+              - "Холбоос буруу байна. Жишээ: https://burtgel.minj.mn/"
+          - name: year
+            label: Он
+            widget: number
+            value_type: int
+            min: 2026
+            max: 2100
+          - name: month
+            label: Сар
+            widget: number
+            value_type: int
+            min: 1
+            max: 12
+            hint: "Доорх дөрвөн өдөр бүгд энэ сард байна."
+          - name: opens
+            label: Бүртгэл эхлэх өдөр
+            widget: number
+            value_type: int
+            min: 1
+            max: 31
+          - name: closes
+            label: Бүртгэл дуусах өдөр
+            widget: number
+            value_type: int
+            min: 1
+            max: 31
+          - name: contestFrom
+            label: Сорилго эхлэх өдөр
+            widget: number
+            value_type: int
+            min: 1
+            max: 31
+          - name: contestTo
+            label: Сорилго дуусах өдөр
+            widget: number
+            value_type: int
+            min: 1
+            max: 31
+
+      - name: contest
+        label: Бодлогын тоо, хугацаа
+        file: src/content/cms/contest.json
+        fields:
+          - name: younger
+            label: 1–4 дүгээр анги
+            widget: object
+            fields: &contest_rules
+              - name: perLevel
+                label: Түвшин бүрийн бодлогын тоо
+                widget: number
+                value_type: int
+                min: 1
+                max: 20
+                hint: "Хялбар, дунд, хүнд түвшин тус бүрт. Нийт бодлого нь үүнээс 3 дахин их."
+              - name: minutes
+                label: Хугацаа (минут)
+                widget: number
+                value_type: int
+                required: false
+                min: 1
+                max: 300
+                hint: "Батлагдаагүй бол хоосон үлдээнэ. Хоосон бол сайтад харагдахгүй."
+              - name: startScore
+                label: Эхлэх оноо
+                widget: number
+                value_type: int
+                required: false
+                min: 0
+                max: 1000
+                hint: "Батлагдаагүй бол хоосон үлдээнэ. Хоосон бол сайтад харагдахгүй."
+          - name: older
+            label: 5–12 дугаар анги
+            widget: object
+            fields: *contest_rules
+
+      - name: contact
+        label: Холбоо барих
+        file: src/content/cms/contact.json
+        fields:
+          - name: organizerMn
+            label: Зохион байгуулагч
+            widget: string
+          - name: person
+            label: Холбоо барих хүн
+            widget: string
+            required: false
+            hint: "Хоосон бол сайтад харагдахгүй."
+          - name: phone
+            label: Утас
+            widget: string
+            required: false
+            hint: "Хоосон бол сайтад харагдахгүй."
+          - name: email
+            label: И-мэйл
+            widget: string
+            required: false
+            hint: "Хоосон бол сайтад харагдахгүй."
+            pattern:
+              - '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+              - "И-мэйл хаяг буруу байна. Жишээ: info@soril.mn"
+          - name: address
+            label: Хаяг
+            widget: text
+            required: false
+            hint: "Хоосон бол сайтад харагдахгүй."
+
+      - name: approvals
+        label: Батлагдсан дүрэм
+        file: src/content/cms/approvals.json
+        fields:
+          - name: awardsApproved
+            label: Шагналын дүрэм батлагдсан
+            widget: boolean
+            required: false
+            hint: "Асаавал «Бебрасын тухай» хуудсанд шагналын хэсэг харагдана. Асаахаас өмнө тэр хэсгийн агуулга батлагдсан дүрэмтэй таарч байгааг шалгана уу."
+
+  # ---------------------------------------------------------------- general
+  - name: general
+    label: Ерөнхий
+    description: "Сайтын нэр, цэс, хөл хэсэг, товчнууд."
+    editor:
+      preview: false
+    files:
+      - name: general
+        label: Сайтын нэр, цэс, хөл
+        file: src/content/cms/general.json
+        fields:
+          - name: site
+            label: Сайтын нэр
+            widget: object
+            fields:
+              - { name: name, label: Нэр, widget: string }
+              - { name: fullName, label: Бүтэн нэр, widget: string }
+              - { name: tagline, label: Дэд гарчиг, widget: string }
+              - { name: slogan, label: Уриа, widget: string }
+              - { name: description, label: Хайлтын тайлбар, widget: text }
+          - name: menu
+            label: Үндсэн цэс
+            widget: object
+            hint: "Хэсэг бүрийн нэр мөн энэ."
+            fields:
+              - { name: home, label: Нүүр, widget: string }
+              - { name: about, label: Бебрасын тухай, widget: string }
+              - { name: contest, label: Сорилгын бүтэц, widget: string }
+              - { name: tasks, label: Жишээ бодлого, widget: string }
+              - { name: register, label: Бүртгэл, widget: string }
+              - { name: faq, label: Түгээмэл асуулт, widget: string }
+              - { name: contact, label: Холбоо барих, widget: string }
+          - name: tabs
+            label: Хэсгийн дэд цэс
+            widget: object
+            fields:
+              - { name: about, label: "Бебрасын тухай → 1", widget: string }
+              - {
+                  name: aboutHistory,
+                  label: "Бебрасын тухай → 2",
+                  widget: string,
+                }
+              - {
+                  name: aboutCommunity,
+                  label: "Бебрасын тухай → 3",
+                  widget: string,
+                }
+              - { name: contest, label: "Сорилгын бүтэц → 1", widget: string }
+              - {
+                  name: contestFormat,
+                  label: "Сорилгын бүтэц → 2",
+                  widget: string,
+                }
+              - {
+                  name: contestInstructions,
+                  label: "Сорилгын бүтэц → 3",
+                  widget: string,
+                }
+              - {
+                  name: contestScoring,
+                  label: "Сорилгын бүтэц → 4",
+                  widget: string,
+                }
+              - {
+                  name: contestAwards,
+                  label: "Сорилгын бүтэц → 5",
+                  widget: string,
+                }
+              - {
+                  name: contestTopics,
+                  label: "Сорилгын бүтэц → 6",
+                  widget: string,
+                }
+              - { name: tasks, label: "Жишээ бодлого → 1", widget: string }
+              - { name: tasksAbout, label: "Жишээ бодлого → 2", widget: string }
+          - name: buttons
+            label: Товчнууд
+            widget: object
+            fields:
+              - { name: register, label: Бүртгүүлэх, widget: string }
+              - { name: contest, label: Сорилгод нэвтрэх, widget: string }
+          - name: footer
+            label: Хөл хэсэг
+            widget: object
+            fields:
+              - name: about
+                label: Нэрийн доорх өгүүлбэр
+                widget: string
+                hint: "{tagline} — дэд гарчиг, {organizer} — зохион байгуулагч."
+              - {
+                  name: international,
+                  label: Олон улсын Бебрасын холбоосын өмнөх бичиг,
+                  widget: string,
+                }
+              - {
+                  name: privacy,
+                  label: Нууцлалын бодлогын холбоосын нэр,
+                  widget: string,
+                }
+          - name: notFound
+            label: Хуудас олдоогүй (404)
+            widget: object
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - { name: text, label: Текст, widget: text }
+              - { name: home, label: Нүүр хуудасны товч, widget: string }
+              - { name: tasks, label: Жишээ бодлогын товч, widget: string }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SectionPage } from "@/components/section/section-page";
 import { TaskChip } from "@/components/tasks/task-chip";
 import { countAndTime } from "@/config/contest";
+import page from "@/content/cms/pages/contest.json";
 import {
   ageGroups,
   anchor,
@@ -11,26 +12,27 @@ import {
   instructionsPath,
 } from "@/content/groups";
 import { tasks } from "@/content/tasks";
+import { vars } from "@/content/vars";
+import { RichInline } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Ангилал",
-  description:
-    "Бебрасын сорилгын зургаан ангилал: 1–2 дугаар ангиас 11–12 дугаар анги хүртэл, жишээ бодлоготой.",
+  title: page.title,
+  description: page.description,
 };
 
 /**
  * The six categories: grade and international name in the category colour
  * (WP2.4), tasks and time, example topics, the way to the instructions and
- * the example tasks.
+ * the example tasks. Text: src/content/cms/pages/contest.json (/admin).
  */
 export default function CategoriesPage() {
   return (
     <SectionPage
       section="contest"
       current="/contest"
-      title="Ангилал"
-      lead="Сурагчид өөрийн ангийн ангилалд тохирсон бодлого бодно."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <ol className="max-w-[48rem] space-y-5">
         {ageGroups.map((group) => {
@@ -63,10 +65,12 @@ export default function CategoriesPage() {
                   {countAndTime(group)}
                 </p>
                 <p className="mt-1 max-w-[52ch]">
-                  <span className="text-ink-soft">Жишээ сэдэв:</span>{" "}
+                  <span className="text-ink-soft">{page.topicLabel}</span>{" "}
                   {group.about}
                 </p>
-                <p className="mt-3 text-base text-ink-soft">Жишээ бодлого:</p>
+                <p className="mt-3 text-base text-ink-soft">
+                  {page.tasksLabel}
+                </p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {examples.map((t) => (
                     <li key={t.slug} className="max-w-full">
@@ -79,7 +83,7 @@ export default function CategoriesPage() {
                   href={instructionsPath(group) as Route}
                   className="mt-3 inline-flex min-h-11 items-center font-display font-medium text-sky underline decoration-2 underline-offset-4 hover:decoration-beaver"
                 >
-                  Сорилгод оролцох заавар
+                  {page.instructionsLink}
                 </Link>
               </div>
             </li>

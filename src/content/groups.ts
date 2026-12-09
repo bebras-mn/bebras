@@ -1,3 +1,4 @@
+import contestPage from "@/content/cms/pages/contest.json";
 import { ordinalRange } from "@/lib/mn";
 
 /**
@@ -18,7 +19,7 @@ export type AgeGroup = {
   /** First and last school grade. */
   from: number;
   to: number;
-  /** Example topics for this category. */
+  /** Example topics, from src/content/cms/pages/contest.json (/admin). */
   about: string;
   /** Tailwind classes for the category fill, with blue text on it. */
   tone: string;
@@ -34,7 +35,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Pre-Primary",
     from: 1,
     to: 2,
-    about: "Зураг, өнгө, хэлбэрийг харьцуулах.",
+    about: contestPage.categories["pre-primary"],
     tone: "bg-grade-1 text-sky",
     edge: "border-grade-1-edge",
     ring: "ring-grade-1-edge",
@@ -44,7 +45,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Primary",
     from: 3,
     to: 4,
-    about: "Дүрэм, дараалал, үйлдлийн заавар.",
+    about: contestPage.categories["primary"],
     tone: "bg-grade-2 text-sky",
     edge: "border-grade-2-edge",
     ring: "ring-grade-2-edge",
@@ -54,7 +55,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Benjamin",
     from: 5,
     to: 6,
-    about: "Шийдвэрийн мод, программ, өгөгдлийн загвар.",
+    about: contestPage.categories["benjamins"],
     tone: "bg-grade-3 text-sky",
     edge: "border-grade-3-edge",
     ring: "ring-grade-3-edge",
@@ -64,7 +65,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Cadet",
     from: 7,
     to: 8,
-    about: "Олон алхамт бодлого, хамгийн богино зам, зэрэгцээ үйлдэл.",
+    about: contestPage.categories["cadets"],
     tone: "bg-grade-4 text-sky",
     edge: "border-grade-4-edge",
     ring: "ring-grade-4-edge",
@@ -74,7 +75,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Junior",
     from: 9,
     to: 10,
-    about: "Граф, автомат, стратеги, мэдээллийн аюулгүй байдал.",
+    about: contestPage.categories["juniors"],
     tone: "bg-grade-5 text-sky",
     edge: "border-grade-5-edge",
     ring: "ring-grade-5-edge",
@@ -84,7 +85,7 @@ export const ageGroups: AgeGroup[] = [
     name: "Senior",
     from: 11,
     to: 12,
-    about: "Функц, программчлал, хийсвэр загвар.",
+    about: contestPage.categories["seniors"],
     tone: "bg-grade-6 text-sky",
     edge: "border-grade-6-edge",
     ring: "ring-grade-6-edge",

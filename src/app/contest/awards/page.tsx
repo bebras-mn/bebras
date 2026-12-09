@@ -1,36 +1,30 @@
 import type { Metadata } from "next";
 
 import { SectionPage } from "@/components/section/section-page";
+import page from "@/content/cms/pages/contest-awards.json";
+import { vars } from "@/content/vars";
+import { Rich, RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Сертификат ба гүйцэтгэлийн тайлан",
-  description:
-    "Бебрас сорилгод оролцсон сурагч бүр цахим сертификат болон гүйцэтгэлийн тайлан авна.",
+  title: page.title,
+  description: page.description,
 };
 
 /**
  * Certificates and performance reports (formerly «Шагнал, урамшуулал»; the URL
- * stays /contest/awards).
+ * stays /contest/awards). Text: src/content/cms/pages/contest-awards.json
+ * (edited at /admin).
  */
 export default function AwardsPage() {
   return (
     <SectionPage
       section="contest"
       current="/contest/awards"
-      title="Сертификат ба гүйцэтгэлийн тайлан"
-      lead="Оролцоо бүр үнэ цэнэтэй, сорилго бүр өсөж хөгжих боломж."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <div className="prose-mn">
-        <h2>Оролцооны сертификат</h2>
-        <p>
-          Бебрас сорилгод оролцсон сурагч бүрт оролцсоныг нь баталгаажуулсан
-          цахим сертификат олгоно.
-        </p>
-        <h2>Гүйцэтгэлийн тайлан</h2>
-        <p>
-          Сурагч бүр сорилгын үр дүн, гүйцэтгэл, давуу тал болон цаашид
-          хөгжүүлэх чиглэлээ харуулсан тайланг онлайнаар авна.
-        </p>
+        <Rich text={page.text} vars={vars} />
       </div>
     </SectionPage>
   );

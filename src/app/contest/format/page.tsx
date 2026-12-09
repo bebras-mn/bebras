@@ -2,47 +2,39 @@ import type { Metadata } from "next";
 
 import { FormatTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
-import { schedule } from "@/config/registration";
+import page from "@/content/cms/pages/contest-format.json";
+import { vars } from "@/content/vars";
+import { Rich, RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Сорилгын бүтэц",
-  description:
-    "Бебрасын сорилгын хэлбэр: зургаан ангилал, бодлогын тоо, хугацаа, хуваарь.",
+  title: page.title,
+  description: page.description,
 };
 
+/** Text: src/content/cms/pages/contest-format.json (edited at /admin). */
 export default function FormatPage() {
   return (
     <SectionPage
       section="contest"
       current="/contest/format"
-      title="Сорилгын бүтэц"
-      lead="Бебрасын сорилго цахим хэлбэрээр зохион байгуулагдана. 1–12 дугаар ангийн сурагчид зургаан ангиллаар оролцоно. Бодлого бүр дөрвөн сонголттой, нэг зөв хариулттай."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       {/* WP2.4 WEB-IN02: the table and the sentence after it. */}
       <FormatTable />
-      <p className="mt-3 max-w-[60ch] text-base text-ink-soft">
-        5–12 дугаар ангийн хугацааг батлагдсаны дараа нийтэлнэ.
-      </p>
-      <p className="mt-6 max-w-[60ch]">
-        Сурагчид өгөгдсөн хугацаанд бодлогыг бие даан бодож, хариултаа цахим
-        системд тэмдэглэнэ.
-      </p>
+      {page.tableNote && (
+        <p className="mt-3 max-w-[60ch] text-base text-ink-soft">
+          <RichInline text={page.tableNote} vars={vars} />
+        </p>
+      )}
+      {page.afterTable && (
+        <p className="mt-6 max-w-[60ch]">
+          <RichInline text={page.afterTable} vars={vars} />
+        </p>
+      )}
 
       <div className="prose-mn mt-12">
-        <h2>Сорилгын хуваарь</h2>
-        <ul>
-          <li>
-            Бүртгэл:{" "}
-            <span className="whitespace-nowrap">{schedule.registration}</span>
-          </li>
-          <li>
-            Монголын сорилго:{" "}
-            <span className="whitespace-nowrap">{schedule.contest}</span>
-          </li>
-        </ul>
-
-        <h2>Шат, оролцооны нөхцөл</h2>
-        <p>Монголд мөрдөх шат, оролцооны нөхцөлийг журамд тусгана.</p>
+        <Rich text={page.text} vars={vars} />
       </div>
     </SectionPage>
   );

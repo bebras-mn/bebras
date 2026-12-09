@@ -1,7 +1,9 @@
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 
+import home from "@/content/cms/pages/home.json";
 import { ageGroups, gradeLabel } from "@/content/groups";
 import { getTask, homeTaskPicks } from "@/content/tasks";
 import { cn } from "@/lib/utils";
@@ -77,9 +79,12 @@ export function HeroScene() {
 
       {/* Speech bubble from the beaver. */}
       <p className="absolute top-[50%] left-[1%] z-20 rounded-2xl bg-paper px-3 py-2 font-display text-[clamp(0.8125rem,2.6vw,1.0625rem)] leading-tight font-semibold text-ink shadow-[0_2px_0_rgba(24,38,74,0.12)] sm:px-4 sm:py-2.5">
-        Хамтдаа
-        <br />
-        бодлого бодъё!
+        {home.hero.bubble.split(/\r?\n/).map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 && <br />}
+            {line}
+          </Fragment>
+        ))}
         <span
           aria-hidden
           className="absolute -right-2 bottom-3 size-4 bg-paper [clip-path:polygon(0_0,100%_50%,0_100%)]"

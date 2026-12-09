@@ -1,14 +1,17 @@
+import data from "@/content/cms/contest.json";
 import type { AgeGroup } from "@/content/groups";
 import type { Difficulty } from "@/content/tasks/types";
+import { optionalNumber, requiredNumber } from "@/lib/cms";
 
 /**
  * The contest's numbers in one place (WP2.4 T08): the category cards, the
  * format table, the instructions, the scoring page and the FAQ all read them
- * from here.
+ * from here. Tasks, time and starting score are in
+ * src/content/cms/contest.json, which the organiser edits at /admin.
  *
- * A number left `undefined` is not approved yet and is not shown anywhere
+ * A number left empty is not approved yet and is not shown anywhere
  * (WP2.4: «батлагдаагүй хугацааг нийтэд тоогоор харуулахгүй»). Once the
- * organiser approves it, write it in and every page shows it.
+ * organiser approves it and fills it in, every page shows it.
  */
 
 /** Points for a right and a wrong answer, by difficulty; no answer is 0. */
@@ -27,19 +30,26 @@ export type ContestRules = {
   startScore?: number;
 };
 
+function readRules(
+  rules: { perLevel: unknown; minutes: unknown; startScore: unknown },
+  name: string,
+): ContestRules {
+  return {
+    perLevel: requiredNumber(rules.perLevel, `${name}.perLevel`),
+    minutes: optionalNumber(rules.minutes),
+    startScore: optionalNumber(rules.startScore),
+  };
+}
+
 /** Grades 1–4. */
-export const younger: ContestRules = {
-  perLevel: 5,
-  minutes: 40,
-  startScore: 45,
-};
+export const younger = readRules(data.younger, "younger");
 
 /**
  * Grades 5–12. Not approved yet (WP2.4 section 05): the time (the format table
  * proposes 50 minutes) and the starting score (proposed 54; lowest 0, highest
  * 216).
  */
-export const older: ContestRules = { perLevel: 6 };
+export const older = readRules(data.older, "older");
 
 export function contestRules(group: AgeGroup): ContestRules {
   return group.to <= 4 ? younger : older;

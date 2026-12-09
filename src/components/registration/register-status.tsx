@@ -6,16 +6,17 @@ import {
   schedule,
   type RegistrationStatus,
 } from "@/config/registration";
+import general from "@/content/cms/general.json";
+import page from "@/content/cms/pages/register.json";
+import { fill } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
 import { useRegistrationStatus } from "./use-registration-status";
 
-const statusTitle = {
-  before: `Бүртгэл ${schedule.opens}-нд эхэлнэ`,
-  open: "Бүртгэл нээлттэй",
-  closed: "Бүртгэл дууссан",
-  contest: "Сорилго болж байна",
-  after: "Сорилго дууссан",
+/** Text: src/content/cms/pages/register.json (edited at /admin). */
+const statusTitle: Record<RegistrationStatus, string> = {
+  ...page.status,
+  before: fill(page.status.before, { registrationOpens: schedule.opens }),
 };
 
 /**
@@ -36,7 +37,7 @@ export function RegisterStatus({ built }: { built: RegistrationStatus }) {
           href={registration.contestUrl}
           className={buttonVariants({ variant: "accent", className: "mt-4" })}
         >
-          Сорилгод нэвтрэх
+          {general.buttons.contest}
         </a>
       )}
       {status === "open" &&
@@ -45,24 +46,22 @@ export function RegisterStatus({ built }: { built: RegistrationStatus }) {
             href={registration.url}
             className={buttonVariants({ variant: "accent", className: "mt-4" })}
           >
-            Бүртгүүлэх
+            {general.buttons.register}
           </a>
         ) : (
           // No confirmed link yet (MN-12): say so rather than show a dead button.
-          <p className="mt-2 max-w-[56ch]">
-            Цахим бүртгэлийн холбоосыг батлагдмагц энд нийтэлнэ.
-          </p>
+          <p className="mt-2 max-w-[56ch]">{page.noLink}</p>
         ))}
 
       {/* The phase we are in gets the orange edge; the heading says it in words. */}
       <ol className="mt-5 grid gap-3 sm:grid-cols-2">
         <DateTile
-          label="Бүртгэл"
+          label={page.registrationTile}
           days={schedule.registrationDays}
           now={status === "open"}
         />
         <DateTile
-          label="Монголын сорилго"
+          label={page.contestTile}
           days={schedule.contestDays}
           now={status === "contest"}
         />

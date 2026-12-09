@@ -3,13 +3,20 @@ import type { Metadata } from "next";
 import { ScoreTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
 import { points, younger } from "@/config/contest";
+import page from "@/content/cms/pages/contest-scoring.json";
+import { vars } from "@/content/vars";
+import { RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Үнэлгээний аргачлал",
-  description: "Бебрасын сорилгын оноо тооцох аргачлал.",
+  title: page.title,
+  description: page.description,
 };
 
-/** The text, table and example of WP2.4 WEB-IN04. */
+/**
+ * The text, table and example of WP2.4 WEB-IN04. Text:
+ * src/content/cms/pages/contest-scoring.json (edited at /admin); the sum after
+ * the example is worked out here from the points.
+ */
 export default function ScoringPage() {
   const start = younger.startScore ?? 0;
   const { easy, medium, hard } = points;
@@ -20,18 +27,20 @@ export default function ScoringPage() {
     <SectionPage
       section="contest"
       current="/contest/scoring"
-      title="Үнэлгээний аргачлал"
-      lead="Зөв хариулбал тухайн бодлогын оноог нэмнэ. Буруу хариулбал тухайн бодлогын онооны гуравны нэгийг хасна. Хариулахгүй орхивол оноо өөрчлөгдөхгүй."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <ScoreTable />
       <p className="mt-8 max-w-[60ch]">
-        1–4 дүгээр ангийн сурагчид {start} оноотой эхэлнэ.
+        <RichInline text={page.startScore} vars={vars} />
       </p>
       <p className="mt-4 max-w-[44rem] rounded-2xl bg-gold-soft px-5 py-4">
-        <strong className="font-display font-semibold">Жишээ:</strong> 4 хялбар,
-        3 дунд, 1 хүнд бодлогыг зөв, 1 хялбар бодлогыг буруу хариулбал нийт оноо
-        = {start} + 4 × {easy.right} + 3 × {medium.right} + {hard.right} −{" "}
-        {easy.wrong} = {total}.
+        <strong className="font-display font-semibold">
+          {page.exampleLabel}
+        </strong>{" "}
+        <RichInline text={page.example} vars={vars} /> = {start} + 4 ×{" "}
+        {easy.right} + 3 × {medium.right} + {hard.right} − {easy.wrong} ={" "}
+        {total}.
       </p>
     </SectionPage>
   );

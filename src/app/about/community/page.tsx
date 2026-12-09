@@ -1,28 +1,27 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { SectionPage } from "@/components/section/section-page";
 import { Illustrated, illustrations } from "@/components/ui/illustrated";
+import page from "@/content/cms/pages/about-community.json";
+import { vars } from "@/content/vars";
+import { Rich, RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Бебрасын бодлогын онцлог",
-  description:
-    "Бебрасын бодлого нь логик сэтгэлгээ, асуудал шийдвэрлэх чадварыг хөгжүүлэхэд чиглэнэ.",
+  title: page.title,
+  description: page.description,
 };
 
+/** Text: src/content/cms/pages/about-community.json (edited at /admin). */
 export default function TaskFeaturesPage() {
   return (
     <SectionPage
       section="about"
       current="/about/community"
-      title="Бебрасын бодлогын онцлог"
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <Illustrated image={illustrations.computationalThinking}>
-        <p>
-          Бебрасын бодлого нь логик сэтгэлгээ, асуудал шийдвэрлэх чадварыг
-          хөгжүүлэхэд чиглэнэ. <Link href="/tasks">Жишээ бодлого</Link> бодож
-          үзээрэй.
-        </p>
+        <Rich text={page.text} vars={vars} />
       </Illustrated>
     </SectionPage>
   );

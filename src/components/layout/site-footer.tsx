@@ -2,9 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
-import { contact } from "@/config/contact";
 import { siteConfig } from "@/config/site";
 import { attribution } from "@/content/attribution";
+import general from "@/content/cms/general.json";
+import { vars } from "@/content/vars";
+import { RichInline } from "@/lib/rich-text";
+
+const { footer } = general;
 
 export function SiteFooter() {
   return (
@@ -23,15 +27,14 @@ export function SiteFooter() {
               {siteConfig.name}
             </p>
             <p className="mt-1 max-w-[38ch] text-base text-paper/80">
-              {siteConfig.tagline}. Монголд зохион байгуулагч:{" "}
-              {contact.organizerMn}.
+              <RichInline text={footer.about} vars={vars} />
             </p>
           </div>
         </div>
 
         <div className="space-y-3 text-[0.9375rem] leading-relaxed text-paper/80">
           <p>
-            Олон улсын Бебрас:{" "}
+            {footer.international}{" "}
             <a
               href={attribution.site}
               className="font-bold text-paper underline decoration-gold decoration-2 underline-offset-4"
@@ -55,7 +58,7 @@ export function SiteFooter() {
               href="/privacy"
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              Нууцлалын бодлого
+              {footer.privacy}
             </Link>
           </p>
         </div>

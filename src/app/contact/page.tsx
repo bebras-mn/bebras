@@ -1,32 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { PageBand } from "@/components/section/page-band";
 import { Container } from "@/components/ui/container";
 import { contact } from "@/config/contact";
+import page from "@/content/cms/pages/contact.json";
+import { vars } from "@/content/vars";
+import { RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Холбоо барих",
-  description: "Бебрасын сорилгын Монгол дахь зохион байгуулагчтай холбогдох.",
+  title: page.title,
+  description: page.description,
 };
 
+/**
+ * Text: src/content/cms/pages/contact.json; the details themselves:
+ * src/content/cms/contact.json (both edited at /admin).
+ */
 export default function ContactPage() {
+  const { labels } = page;
   const hasDetails = Boolean(contact.email || contact.phone || contact.address);
 
   return (
     <>
       <PageBand
-        title="Холбоо барих"
-        lead="Бебрасын сорилготой холбоотой асуулт байвал бидэнтэй холбогдоорой."
+        title={page.title}
+        lead={page.lead && <RichInline text={page.lead} vars={vars} />}
       />
       <Container className="pt-10">
         <dl className="max-w-[36rem] space-y-4">
-          <Item label="Зохион байгуулагч">{contact.organizerMn}</Item>
+          <Item label={labels.organizer}>{contact.organizerMn}</Item>
           {contact.person && (
-            <Item label="Холбоо барих хүн">{contact.person}</Item>
+            <Item label={labels.person}>{contact.person}</Item>
           )}
           {contact.phone && (
-            <Item label="Утас">
+            <Item label={labels.phone}>
               <a
                 href={`tel:+976${contact.phone.replace(/\D/g, "")}`}
                 className="inline-flex min-h-11 items-center text-sky underline underline-offset-4"
@@ -36,7 +43,7 @@ export default function ContactPage() {
             </Item>
           )}
           {contact.email && (
-            <Item label="И-мэйл">
+            <Item label={labels.email}>
               <a
                 href={`mailto:${contact.email}`}
                 className="text-sky underline underline-offset-4"
@@ -45,16 +52,17 @@ export default function ContactPage() {
               </a>
             </Item>
           )}
-          {contact.address && <Item label="Хаяг">{contact.address}</Item>}
+          {contact.address && (
+            <Item label={labels.address}>{contact.address}</Item>
+          )}
         </dl>
         {!hasDetails && (
           <p className="mt-5 max-w-[46ch] rounded-2xl bg-mist p-5 text-base">
-            Утас, и-мэйл, хаягийг удахгүй нэмнэ. Тэр хүртэл сорилгын тухай
-            мэдээллийг{" "}
-            <Link href="/faq" className="text-sky underline underline-offset-4">
-              Түгээмэл асуулт
-            </Link>{" "}
-            хэсгээс уншаарай.
+            <RichInline
+              text={page.noDetails}
+              vars={vars}
+              linkClassName="text-sky underline underline-offset-4"
+            />
           </p>
         )}
       </Container>

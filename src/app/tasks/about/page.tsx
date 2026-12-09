@@ -1,93 +1,39 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { SectionPage } from "@/components/section/section-page";
 import { Disclosure } from "@/components/ui/disclosure";
+import page from "@/content/cms/pages/tasks-about.json";
+import { vars } from "@/content/vars";
+import { Rich, RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Бебрасын бодлого гэж юу вэ?",
-  description: "Бебрасын сайн бодлого ямар байдаг, ямар сэдэв хамардаг тухай.",
+  title: page.title,
+  description: page.description,
 };
 
-const goodTask = [
-  "компьютерын ухааны нэг ойлголтыг харуулдаг,",
-  "амархан ойлгогддог,",
-  "богино, нэг дэлгэцэнд багтдаг,",
-  "тодорхой нэг программ, төхөөрөмжөөс хамаардаггүй,",
-  "сонирхолтой эсвэл хөгжилтэй.",
-];
-
+/** Text: src/content/cms/pages/tasks-about.json (edited at /admin). */
 export default function WhatIsTaskPage() {
   return (
     <SectionPage
       section="tasks"
       current="/tasks/about"
-      title="Бебрасын бодлого гэж юу вэ?"
-      lead="Компьютерын ухааны нэг санааг сонирхолтой түүхээр таниулдаг богино бодлого."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <div className="prose-mn">
-        <h2>Урьдчилсан мэдлэг хэрэггүй</h2>
-        <p>
-          Бебрасын бодлого компьютерын ухааны эрдэмтдийн байнга тулгардаг
-          асуудлууд дээр үндэслэдэг. Программчлалын мэдлэг шаардахгүй. Логикоор
-          сэтгэж бодно.
-        </p>
-
-        <h2>Бебрасын сайн бодлого</h2>
-        <p>Олон улсын Бебрасын шаардлага ёсоор сайн бодлого:</p>
-        <ul>
-          {goodTask.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <p>
-          Бебрасын бодлого нэг жижиг санаан дээр төвлөрдөг: компьютерын
-          системийн цаана буй зарчим, ойлголтыг ойлгоход чиглэдэг.
-        </p>
-
-        <h2>Бодлого бодоход юу хийдэг вэ?</h2>
-        <p>Бодлого бодож буй сурагч:</p>
-        <ol>
-          <li>өгөгдсөн мэдээллийг ойлгоно,</li>
-          <li>чухал шинжүүд, тэдгээрийн хоорондын холбоог олно,</li>
-          <li>зураг, хүснэгт зэрэг дүрслэл ашиглах эсвэл өөрөө зохионо,</li>
-          <li>зөв шийдвэр гаргана.</li>
-        </ol>
-
-        <h2>Ямар сэдэв хамардаг вэ?</h2>
-        <p>
-          Алгоритм ба программ, өгөгдлийн бүтэц (овоо, стек, дараалал), төлөв,
-          өгөгдлийн урсгал, хүн ба компьютерын харилцаа, график гэх мэт.
-          Дэлгэрэнгүйг <Link href="/contest/topics">Сэдвийн агуулга</Link>{" "}
-          хуудаснаас үзээрэй.
-        </p>
-
-        <h2>«Нэмэлт тайлбар»</h2>
-        <p>
-          Бодлого бүрийн бодолт, тайлбарын төгсгөлд «Нэмэлт тайлбар» гэсэн хэсэг
-          байдаг. Тэнд бодлого компьютерын ухааны ямар санаатай холбоотойг
-          тайлбарладаг: жишээ нь хамгийн богино зам олох алгоритм, шийдвэрийн
-          мод, хоёртын тооллын систем.
-        </p>
+        <Rich text={page.text} vars={vars} />
       </div>
 
-      <Disclosure
-        summary="Багш нарт: бодлого яагаад чухал вэ?"
-        className="mt-10 max-w-[44rem]"
-      >
-        <div className="prose-mn">
-          <p>
-            Бодлого сурагчдыг компьютерын ухааны талаар бодоход хөтөлнө. Багш
-            нар харин компьютерын ухааны хичээлийн агуулгатай хэрхэн уялдуулах
-            тухай бодно.
-          </p>
-          <p>
-            Бодлогыг шинжлэх ухаан, амьдралын янз бүрийн салбараас, бодит
-            өгөгдөл, сонирхолтой нөхцөл байдалтайгаар сонгодог. Нэг сорилгын
-            бодлогууд компьютерын ухааны аль болох олон салбарыг хамардаг.
-          </p>
-        </div>
-      </Disclosure>
+      {page.teachers.text && (
+        <Disclosure
+          summary={page.teachers.summary}
+          className="mt-10 max-w-[44rem]"
+        >
+          <div className="prose-mn">
+            <Rich text={page.teachers.text} vars={vars} />
+          </div>
+        </Disclosure>
+      )}
     </SectionPage>
   );
 }

@@ -3,19 +3,23 @@ import type { Metadata } from "next";
 import { RegisterStatus } from "@/components/registration/register-status";
 import { PageBand } from "@/components/section/page-band";
 import { Container } from "@/components/ui/container";
-import { registrationStatus, schedule } from "@/config/registration";
+import { registrationStatus } from "@/config/registration";
+import page from "@/content/cms/pages/register.json";
+import { textVars, vars } from "@/content/vars";
+import { fill, RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Бүртгэл",
-  description: `Бебрасын сорилгын бүртгэл. ${schedule.sentence}`,
+  title: page.title,
+  description: fill(page.description, textVars),
 };
 
+/** Text: src/content/cms/pages/register.json (edited at /admin). */
 export default function RegisterPage() {
   return (
     <>
       <PageBand
-        title="Бүртгэл"
-        lead="Сурагчид сургууль, багшаараа дамжуулан бүртгүүлнэ."
+        title={page.title}
+        lead={page.lead && <RichInline text={page.lead} vars={vars} />}
       />
       <Container className="pt-10">
         <section

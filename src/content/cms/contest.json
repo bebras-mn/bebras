@@ -1,0 +1,12 @@
+{
+  "younger": {
+    "perLevel": 5,
+    "minutes": 40,
+    "startScore": 45
+  },
+  "older": {
+    "perLevel": 6,
+    "minutes": null,
+    "startScore": null
+  }
+}

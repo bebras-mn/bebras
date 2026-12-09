@@ -5,3 +5,5 @@ coverage
 node_modules
 package-lock.json
 next-env.d.ts
+# Written by the CMS at /admin; its JSON layout is not Prettier's.
+src/content/cms

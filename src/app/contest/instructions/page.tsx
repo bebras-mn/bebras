@@ -2,21 +2,26 @@ import type { Metadata } from "next";
 
 import { CategoryCards } from "@/components/home/category-cards";
 import { SectionPage } from "@/components/section/section-page";
+import page from "@/content/cms/pages/contest-instructions.json";
+import { vars } from "@/content/vars";
+import { RichInline } from "@/lib/rich-text";
 
 export const metadata: Metadata = {
-  title: "Сорилгод оролцох заавар",
-  description:
-    "Бебрасын сорилгод оролцох заавар ангилал бүрээр: бодлогын тоо, хугацаа, оноо, анхаарах зүйлс.",
+  title: page.title,
+  description: page.description,
 };
 
-/** WP2.4 WEB-IN03: choose a grade, then read its instructions. */
+/**
+ * WP2.4 WEB-IN03: choose a grade, then read its instructions. Text:
+ * src/content/cms/pages/contest-instructions.json (edited at /admin).
+ */
 export default function InstructionsPage() {
   return (
     <SectionPage
       section="contest"
       current="/contest/instructions"
-      title="Сорилгод оролцох заавар"
-      lead="Өөрийн ангийг сонгоорой."
+      title={page.title}
+      lead={page.lead && <RichInline text={page.lead} vars={vars} />}
     >
       <CategoryCards />
     </SectionPage>

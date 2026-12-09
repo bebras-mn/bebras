@@ -1,6 +1,10 @@
+import data from "@/content/cms/contact.json";
+import { optionalText } from "@/lib/cms";
+
 /**
  * National Bebras organiser (NBO) for Mongolia, as listed by the Bebras
- * community. Empty fields are not shown.
+ * community. The details are in src/content/cms/contact.json, which the
+ * organiser edits at /admin. Empty fields are not shown.
  */
 export const contact: {
   /** Organisation name in Mongolian. */
@@ -11,7 +15,9 @@ export const contact: {
   phone?: string;
   address?: string;
 } = {
-  organizerMn: "«Сорил» тестийн төв",
-  phone: "11-350927",
-  email: "info@soril.mn",
+  organizerMn: optionalText(data.organizerMn) ?? "«Сорил» тестийн төв",
+  person: optionalText(data.person),
+  email: optionalText(data.email),
+  phone: optionalText(data.phone),
+  address: optionalText(data.address),
 };

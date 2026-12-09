@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { registration, type RegistrationStatus } from "@/config/registration";
+import general from "@/content/cms/general.json";
 
 import { useRegistrationStatus } from "./use-registration-status";
 
@@ -19,20 +20,20 @@ export function MainAction({ built }: { built: RegistrationStatus }) {
   if (status === "contest" && registration.contestUrl) {
     return (
       <a href={registration.contestUrl} className={accent}>
-        Сорилгод нэвтрэх
+        {general.buttons.contest}
       </a>
     );
   }
   if (status === "open" && registration.url) {
     return (
       <a href={registration.url} className={accent}>
-        Бүртгүүлэх
+        {general.buttons.register}
       </a>
     );
   }
   return (
     <Link href="/register" className={accent}>
-      Бүртгүүлэх
+      {general.buttons.register}
     </Link>
   );
 }

@@ -1,7 +1,12 @@
 import type { Route } from "next";
 
+import general from "@/content/cms/general.json";
+
+const { menu, tabs } = general;
+
 /**
- * Sub-pages of each section, shown as tabs on the left.
+ * Sub-pages of each section, shown as tabs on the left. The labels are in
+ * src/content/cms/general.json (edited at /admin); the addresses stay here.
  */
 export type SectionLink = { label: string; href: Route };
 
@@ -12,32 +17,29 @@ export type Section = {
 
 export const sections = {
   about: {
-    title: "Бебрасын тухай",
+    title: menu.about,
     links: [
-      { label: "Бебрас гэж юу вэ?", href: "/about" },
-      { label: "Монголын Бебрасын түүх", href: "/about/history" },
-      { label: "Бебрасын бодлогын онцлог", href: "/about/community" },
+      { label: tabs.about, href: "/about" },
+      { label: tabs.aboutHistory, href: "/about/history" },
+      { label: tabs.aboutCommunity, href: "/about/community" },
     ],
   },
   contest: {
-    title: "Сорилгын бүтэц",
+    title: menu.contest,
     links: [
-      { label: "Ангилал", href: "/contest" },
-      { label: "Сорилгын бүтэц", href: "/contest/format" },
-      { label: "Сорилгод оролцох заавар", href: "/contest/instructions" },
-      { label: "Үнэлгээний аргачлал", href: "/contest/scoring" },
-      {
-        label: "Сертификат ба гүйцэтгэлийн тайлан",
-        href: "/contest/awards",
-      },
-      { label: "Сэдвийн агуулга", href: "/contest/topics" },
+      { label: tabs.contest, href: "/contest" },
+      { label: tabs.contestFormat, href: "/contest/format" },
+      { label: tabs.contestInstructions, href: "/contest/instructions" },
+      { label: tabs.contestScoring, href: "/contest/scoring" },
+      { label: tabs.contestAwards, href: "/contest/awards" },
+      { label: tabs.contestTopics, href: "/contest/topics" },
     ],
   },
   tasks: {
-    title: "Жишээ бодлого",
+    title: menu.tasks,
     links: [
-      { label: "Жишээ бодлого", href: "/tasks" },
-      { label: "Бебрасын бодлого гэж юу вэ?", href: "/tasks/about" },
+      { label: tabs.tasks, href: "/tasks" },
+      { label: tabs.tasksAbout, href: "/tasks/about" },
     ],
   },
 } satisfies Record<string, Section>;

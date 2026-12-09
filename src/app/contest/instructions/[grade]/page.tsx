@@ -7,18 +7,17 @@ import { ScoreTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
 import { buttonVariants } from "@/components/ui/button";
 import { contestRules, countAndTime } from "@/config/contest";
+import instructions from "@/content/cms/pages/contest-instructions.json";
 import { type AgeGroup, ageGroups, anchor, gradeLabel } from "@/content/groups";
+import { vars } from "@/content/vars";
+import { fill, RichInline } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
-/** The six steps of WP2.4 WEB-IN03, the same for every grade. */
-const steps = [
-  "Бодлогын өгүүлбэрийг унш. Зургийг сайн ажигла.",
-  "A, B, C, D дөрвөн хариултаас нэгийг сонго.",
-  "Хэцүү бодлогыг алгасаад дараа нь эргэж хараарай.",
-  "Үлдсэн хугацаагаа анхаар.",
-  "Бусдаас тусламж авахгүй, өөрөө бод.",
-  "Хариултаа шалгаад сорилгоо дуусгаарай.",
-];
+/**
+ * The text of every grade's page, with the six steps of WP2.4 WEB-IN03:
+ * src/content/cms/pages/contest-instructions.json (edited at /admin).
+ */
+const page = instructions.grade;
 
 function findGroup(grade: string) {
   return ageGroups.find((group) => anchor(group) === grade);
@@ -34,9 +33,13 @@ export async function generateMetadata({
   const { grade } = await params;
   const group = findGroup(grade);
   if (!group) return {};
+  const values = {
+    grade: gradeLabel(group),
+    countAndTime: countAndTime(group),
+  };
   return {
-    title: `Сорилгод оролцох заавар, ${gradeLabel(group)}`,
-    description: `Бебрасын сорилгод оролцох заавар, ${gradeLabel(group)}: ${countAndTime(group)}.`,
+    title: fill(page.pageTitle, values),
+    description: fill(page.description, values),
   };
 }
 
@@ -60,7 +63,7 @@ export default async function GradeInstructionsPage({
     <SectionPage
       section="contest"
       current="/contest/instructions"
-      title="Сорилгод оролцох заавар"
+      title={page.title}
       band={{
         className: cn("border-b-2", group.tone, group.edge),
         above: <GradeLine group={group} />,
@@ -68,7 +71,9 @@ export default async function GradeInstructionsPage({
           <p className="mt-5 flex flex-wrap gap-2">
             <Fact group={group}>{countAndTime(group)}</Fact>
             {rules.startScore !== undefined && (
-              <Fact group={group}>Гарааны оноо: {rules.startScore}</Fact>
+              <Fact group={group}>
+                {fill(page.startScore, { score: rules.startScore })}
+              </Fact>
             )}
           </p>
         ),
@@ -76,20 +81,23 @@ export default async function GradeInstructionsPage({
     >
       <div className="max-w-[44rem]">
         <p className="font-display text-[1.5rem] leading-snug font-semibold text-sky">
-          {youngest ? "Сайн уу, бяцхан минж ээ!" : "Сорилгод тавтай морил!"}{" "}
-          Бодлогоо анхааралтай бодоорой.
+          {youngest ? page.greetingYounger : page.greetingOlder} {page.greeting}
         </p>
         <p className="mt-4">
-          Хялбар {rules.perLevel}, дунд {rules.perLevel}, хүнд {rules.perLevel}{" "}
-          бодлого бодно.
+          <RichInline
+            text={page.tasks}
+            vars={{ ...vars, perLevel: rules.perLevel }}
+          />
         </p>
 
         <ScoreTable className="mt-5" />
-        <p className="mt-3">Хариулахгүй орхивол оноо өөрчлөгдөхгүй.</p>
+        <p className="mt-3">
+          <RichInline text={page.unanswered} vars={vars} />
+        </p>
 
         <ol className="mt-8 space-y-3">
-          {steps.map((step, i) => (
-            <li key={step} className="flex items-start gap-4">
+          {page.steps.map((step, i) => (
+            <li key={i} className="flex items-start gap-4">
               <span
                 aria-hidden
                 className={cn(
@@ -102,7 +110,7 @@ export default async function GradeInstructionsPage({
               </span>
               <span className="pt-1">
                 <span className="sr-only">{i + 1}. </span>
-                {step}
+                <RichInline text={step} vars={vars} />
               </span>
             </li>
           ))}
@@ -110,13 +118,13 @@ export default async function GradeInstructionsPage({
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl bg-gold-soft px-5 py-5">
           <p className="font-display text-[1.5rem] font-semibold">
-            Амжилт хүсье!
+            {page.goodLuck}
           </p>
           <Link
             href={`/tasks#${anchor(group)}` as Route}
             className={buttonVariants({ variant: "accent" })}
           >
-            Жишээ бодлого бодох
+            {page.button}
           </Link>
         </div>
       </div>

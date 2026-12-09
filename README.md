@@ -2,7 +2,10 @@
 
 The national site of the Bebras challenge in Mongolia (**Бебрас Монгол**), live
 at <https://minj.mn>. Built with Next.js (App Router), TypeScript and Tailwind
-CSS v4, exported as a static site and hosted on Cloudflare Workers.
+CSS v4, exported as a static site and hosted on Cloudflare Workers. The
+organiser edits the dates, contest numbers and contact details at
+<https://minj.mn/admin/> with [Sveltia CMS](https://sveltiacms.app) (see
+[Editing content (/admin)](#editing-content-admin)).
 
 Registration and the contest itself run on a separate system,
 <https://burtgel.minj.mn>. This site only links to it.
@@ -41,43 +44,54 @@ Everything on `main` is live, so do not merge work that is not ready to be seen.
 
 ## Where things live
 
-Most changes are text or numbers in `src/config/` and `src/content/`:
+The text and numbers live in `src/content/cms/`, which the organiser edits at
+`/admin`; the code decides where they go on the page:
 
-| To change                                       | Edit                                             |
-| ----------------------------------------------- | ------------------------------------------------ |
-| Registration and contest dates, their links     | `src/config/registration.ts`                     |
-| Number of tasks, contest time, points           | `src/config/contest.ts`                          |
-| Organiser, phone, e-mail on the contact page    | `src/config/contact.ts`                          |
-| Content that waits for the organiser's approval | `src/config/rules.ts`                            |
-| Site name, slogan, top menu                     | `src/config/site.ts`                             |
-| Sub-page tabs of each section                   | `src/content/sections.ts`                        |
-| The six categories (grades, colours)            | `src/content/groups.ts`                          |
-| Example tasks                                   | `src/content/tasks/` (one file per task)         |
-| Page text                                       | `src/app/<route>/page.tsx`                       |
-| Colours, fonts and other design tokens          | `src/app/globals.css`                            |
-| Images                                          | `public/` (`brand/`, `illustrations/`, `tasks/`) |
+| To change                                         | Edit                                             |
+| ------------------------------------------------- | ------------------------------------------------ |
+| Any page's title, lead, text, FAQ, lists          | `src/content/cms/pages/<page>.json` (`/admin`)   |
+| Site name, slogan, menu, tabs, buttons, footer    | `src/content/cms/general.json` (`/admin`)        |
+| Registration and contest dates, their links       | `src/content/cms/registration.json` (`/admin`)   |
+| Number of tasks, contest time, starting score     | `src/content/cms/contest.json` (`/admin`)        |
+| Organiser, phone, e-mail on the contact page      | `src/content/cms/contact.json` (`/admin`)        |
+| Content that waits for the organiser's approval   | `src/content/cms/approvals.json` (`/admin`)      |
+| Fields, labels and hints of the `/admin` editor   | `public/admin/config.yml`                        |
+| Placeholders such as `{contestDates}` in the text | `src/content/vars.tsx`                           |
+| Points for right and wrong answers                | `src/config/contest.ts`                          |
+| Page layout                                       | `src/app/<route>/page.tsx`                       |
+| The six categories (grades, colours)              | `src/content/groups.ts`                          |
+| Example tasks                                     | `src/content/tasks/` (one file per task)         |
+| Colours, fonts and other design tokens            | `src/app/globals.css`                            |
+| Images                                            | `public/` (`brand/`, `illustrations/`, `tasks/`) |
 
 ```text
 src/
 ├── app/            One folder per route; layout.tsx is the shell of every page
 ├── components/     UI pieces, grouped by where they are used
 │   └── ui/         Shared primitives (button, container, grade chip, …)
-├── config/         Dates, links, contest numbers, contact, site settings
-├── content/        Sections, categories, history, example tasks
-└── lib/            Small helpers (class names, Mongolian ordinals)
+├── config/         Dates, contest numbers, contact, site settings (read from cms/)
+├── content/        Sections, categories, example tasks, placeholders
+│   └── cms/        The JSON files the /admin editor changes; pages/ per page
+└── lib/            Small helpers (Markdown renderer, Mongolian ordinals, …)
 ```
 
-The registration dates are numbers in `src/config/registration.ts`; every page
-builds its dates from them. The «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
+Text in the JSON files is Markdown (paragraphs, `##` headings, lists,
+`**bold**`, `[links](/path)`), drawn by `src/lib/rich-text.tsx`. A word in
+braces such as `{contestDates}` is filled from the site's data
+(`src/content/vars.tsx`), so a date or a number is still written in one place.
+When you add a field to a JSON file, add it to `public/admin/config.yml` too.
+
+The registration dates are numbers in `src/content/cms/registration.json`;
+every page builds its dates from them (`src/config/registration.ts`). The «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
 (enter the contest) buttons switch on and off by themselves on those dates, in
 the visitor's browser, so no rebuild is needed when a date passes.
 
 ## Rules for content and design
 
 - **Only publish what the organiser («Сорил» тестийн төв) has approved.**
-  Unapproved numbers stay `undefined` in `src/config/contest.ts`, and unapproved
-  blocks stay behind a flag in `src/config/rules.ts`; both are then hidden on
-  every page.
+  Unapproved numbers stay empty in `src/content/cms/contest.json`, and
+  unapproved blocks stay behind a flag in `src/content/cms/approvals.json`; both
+  are then hidden on every page.
 - **Write for a 10-year-old.** Short Mongolian sentences, one idea each. Every
   page opens with a title and one sentence.
 - **Grades are always visible.** Every task, list and category shows its grade
@@ -127,3 +141,86 @@ repository**, pick this repository, then:
 
 The domain minj.mn is attached to the Worker under **Settings → Domains &
 Routes**.
+
+## Editing content (/admin)
+
+[Sveltia CMS](https://sveltiacms.app) (open source, MIT) is a Git-based CMS:
+the content lives in this repository, not in a database. `/admin/` is two
+static files,
+`public/admin/index.html` (loads the CMS) and `public/admin/config.yml` (which
+fields it shows, with Mongolian labels). A save in the editor is a commit to
+`src/content/cms/*.json` on `main`; Cloudflare then rebuilds and publishes the
+site within a few minutes, as for any other commit. Saves reach minj.mn only
+once Cloudflare builds the site from this repository (see Deploying).
+
+**What the organiser can change:** every page's title, lead, search
+description and text; the FAQ; the history milestones; the benefits on the home
+page; the six skills on «Сэдвийн агуулга»; the steps of the contest
+instructions; the menu, tabs, buttons and footer; the registration dates and
+links, contest numbers and contact details; and the approval switch for the
+awards block. Placeholders such as `{contestDates}` are explained in the
+editor's hints.
+
+**What stays in code:** the example tasks (their pictures and diagrams are
+code), the page layout and design, the points table, the category colours and
+grades, the image alt texts, and the licence credit in the footer.
+
+The CMS checks each field (numbers, ranges, required). The build also checks
+the dates (`src/config/registration.ts`); if they are out of order it stops,
+and the live site keeps the last good version. Every save is a commit, so any
+change can be undone from the repository's history.
+
+To have changes reviewed before they go live, add `publish_mode:
+editorial_workflow` to `config.yml`: saves then become drafts (pull requests)
+that an admin publishes.
+
+**Sign-in.** Sign-in goes through
+[Sveltia CMS Additions](https://sveltiacms.app/en/docs/additions) (MIT), a free
+Worker on our own Cloudflare account. Its sign-in page offers two ways in:
+
+- **Username and password**, for the organiser's people. They need no GitHub
+  account. The browser hashes the password before sending it, and the Worker
+  hashes it again before storing it.
+- **Sign In with GitHub**, for developers, once an admin turns that button on
+  and adds them by their GitHub username.
+
+Either way the browser gets a short-lived key for this repository only,
+limited by role (admin, editor, viewer), and each save is a commit in the
+person's name. Sessions end after a day without use and after 7 days at most;
+an admin can disable a person or sign everyone out. Additions keeps its users
+in the Worker's own Durable Object storage, which the Deploy button creates;
+there is no other database to set up, and the Workers Free plan is enough.
+
+One-time setup:
+
+1. Deploy Additions with the Deploy button in the
+   [Additions setup guide](https://sveltiacms.app/en/docs/additions/setup). It
+   copies a small repository into the GitHub account you choose and asks for
+   `ADMIN_SECRET`, a random string of at least 32 characters
+   (`openssl rand -base64 32`); keep it in a password manager and nowhere else.
+2. In the Cloudflare dashboard, open that Worker → **Domains** and turn on its
+   `workers.dev` address.
+3. In `public/admin/config.yml`, uncomment `auth_type: additions` and set
+   `base_url` to that address. Commit and let Cloudflare publish.
+4. Open <https://minj.mn/admin/>, choose **Use Admin Secret** and follow the
+   wizard: it creates the first admin, allows the `minj.mn` domain (exactly,
+   no wildcards), and creates a GitHub App. Install the App on this repository
+   only.
+5. On the Additions **Administration** page, add the organiser's people
+   (usually as editors), and turn on **Sign In with GitHub** for developers.
+
+To keep it safe: turn on two-factor sign-in for the Cloudflare and GitHub
+accounts that own the Worker and this repository; keep one or two admins; and
+add a ruleset on `main` that blocks force pushes, so the edit history cannot be
+erased. Additions opens a pull request in its own repository when a new version
+comes out; merge it to update.
+
+Additions is new (v1.0 in November 2026). If it ever fails, the content is
+untouched: comment out `auth_type` and `base_url` again, and developers can
+still choose **Sign In with Token** with a fine-grained GitHub token (Contents:
+read and write, this repository only).
+
+**Trying it locally.** Run `npm run dev`, open
+<http://localhost:3000/admin/index.html> in Chrome or Edge, and choose **Work
+with Local Repository**, then pick this folder. Saves change the JSON files on
+disk, not GitHub, and the dev server shows them at once.

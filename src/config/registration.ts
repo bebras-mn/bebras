@@ -1,45 +1,40 @@
+import data from "@/content/cms/registration.json";
+import { optionalText, requiredNumber } from "@/lib/cms";
 import { ordinal } from "@/lib/mn";
 
-/* -------------------------------------------------------------------------
- * LINKS: paste each link between the quotes, e.g. "https://example.mn/form".
- * Leave "" while there is none: the site then shows the waiting text and no
- * button, so nothing is broken.
- * ---------------------------------------------------------------------- */
-
-/**
- * Цахим бүртгэл (MN-12). While registration is open (see the dates below) the
- * home page and Бүртгэл show a «Бүртгүүлэх» button that opens this link.
+/*
+ * The links and dates are in src/content/cms/registration.json, which the
+ * organiser edits at /admin. An empty link means there is none yet: the site
+ * then shows the waiting text and no button, so nothing is broken.
  */
-const REGISTRATION_LINK = "https://burtgel.minj.mn/";
-
-/**
- * The contest system. On the contest days the home page and Бүртгэл show a
- * «Сорилгод нэвтрэх» button that opens this link.
- */
-const CONTEST_LINK = "https://burtgel.minj.mn/";
-
-/* ---------------------------------------------------------------------- */
 
 /** A pasted link without "https://" still works; "" means no link. */
-function externalLink(link: string) {
-  const url = link.trim();
+function externalLink(link: unknown) {
+  const url = optionalText(link);
   if (!url) return undefined;
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }
 
 /**
  * The Mongolian Bebras schedule. Registration and the contest run on the
- * contest system, not on this site; the links above lead there.
+ * contest system, not on this site; the links lead there.
  *
  * Every page builds its dates from these numbers, so a change here updates the
  * whole site.
  */
 export const registration: {
-  /** Цахим бүртгэл, from REGISTRATION_LINK. */
+  /**
+   * Цахим бүртгэл (MN-12). While registration is open the home page and
+   * Бүртгэл show a «Бүртгүүлэх» button that opens this link.
+   */
   url?: string;
-  /** The contest system, from CONTEST_LINK. */
+  /**
+   * The contest system. On the contest days the home page and Бүртгэл show a
+   * «Сорилгод нэвтрэх» button that opens this link.
+   */
   contestUrl?: string;
   year: number;
+  /** All four days are in this month. */
   month: number;
   /** Registration, first and last day. */
   opens: number;
@@ -48,15 +43,32 @@ export const registration: {
   contestFrom: number;
   contestTo: number;
 } = {
-  url: externalLink(REGISTRATION_LINK),
-  contestUrl: externalLink(CONTEST_LINK),
-  year: 2026,
-  month: 12,
-  opens: 3,
-  closes: 11,
-  contestFrom: 19,
-  contestTo: 20,
+  url: externalLink(data.registrationLink),
+  contestUrl: externalLink(data.contestLink),
+  year: requiredNumber(data.year, "year"),
+  month: requiredNumber(data.month, "month"),
+  opens: requiredNumber(data.opens, "opens"),
+  closes: requiredNumber(data.closes, "closes"),
+  contestFrom: requiredNumber(data.contestFrom, "contestFrom"),
+  contestTo: requiredNumber(data.contestTo, "contestTo"),
 };
+
+// A wrong order of days would show a broken schedule on every page, so the
+// build stops instead and the live site keeps the last good version.
+{
+  const { month, opens, closes, contestFrom, contestTo } = registration;
+  const ordered =
+    1 <= opens &&
+    opens <= closes &&
+    closes < contestFrom &&
+    contestFrom <= contestTo &&
+    contestTo <= 31;
+  if (!(month >= 1 && month <= 12) || !ordered) {
+    throw new Error(
+      "src/content/cms/registration.json: the days must go opens ≤ closes < contestFrom ≤ contestTo, within one month.",
+    );
+  }
+}
 
 const { year, month, opens, closes, contestFrom, contestTo } = registration;
 

@@ -1,27 +1,32 @@
+import general from "@/content/cms/general.json";
+
+const { site, menu } = general;
+
 /**
  * Site-wide configuration. It feeds metadata, the main menu, the sitemap and
- * robots.txt.
+ * robots.txt. The names, slogan and menu labels are in
+ * src/content/cms/general.json, which the organiser edits at /admin; the
+ * addresses stay here.
  */
 export const siteConfig = {
-  name: "Бебрас Монгол",
-  shortName: "Бебрас Монгол",
+  name: site.name,
+  shortName: site.name,
   /** The competition name used in Mongolia. */
-  fullName: "Бебрас Монгол: компьютерын ухааны олон улсын сорилго",
-  tagline: "Компьютерын ухааны олон улсын сорилго",
+  fullName: site.fullName,
+  tagline: site.tagline,
   /** The brand slogan (BR03 home layout, WP2.1 §5). */
-  slogan: "Сэтгэж суръя. Сонирхож нээе.",
-  description:
-    "Бебрас нь сурагчдын логик болон тооцоолох сэтгэлгээг хөгжүүлэх зорилготой компьютерын ухааны олон улсын сорилго юм. 1–12 дугаар ангийн жишээ бодлого, бүртгэлийн мэдээлэл.",
+  slogan: site.slogan,
+  description: site.description,
   url: siteUrl(),
   locale: "mn",
   nav: [
-    { label: "Нүүр", href: "/" },
-    { label: "Бебрасын тухай", href: "/about" },
-    { label: "Сорилгын бүтэц", href: "/contest" },
-    { label: "Жишээ бодлого", href: "/tasks" },
-    { label: "Бүртгэл", href: "/register" },
-    { label: "Түгээмэл асуулт", href: "/faq" },
-    { label: "Холбоо барих", href: "/contact" },
+    { label: menu.home, href: "/" },
+    { label: menu.about, href: "/about" },
+    { label: menu.contest, href: "/contest" },
+    { label: menu.tasks, href: "/tasks" },
+    { label: menu.register, href: "/register" },
+    { label: menu.faq, href: "/faq" },
+    { label: menu.contact, href: "/contact" },
   ],
 } as const;
 
