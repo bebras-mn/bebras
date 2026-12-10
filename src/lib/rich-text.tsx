@@ -1,10 +1,10 @@
 import type { Route } from "next";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, isValidElement, type ReactNode } from "react";
 
 /*
  * Text from the CMS (src/content/cms/) is Markdown: paragraphs, ## and ###
- * headings, - and 1. lists, **bold**, *italic* and [links](/path). It may hold
+ * headings, - and 1. lists, **bold**, *italic*, `code` and [links](/path). It may hold
  * {placeholders} such as {contestDates}, filled from the site's data
  * (src/content/vars.tsx), so a date or a number is written in one place only.
  *
@@ -77,6 +77,21 @@ export function Rich({
 /** One line of text inside an element the page already has. */
 export function RichInline({ text, ...options }: Options & { text: string }) {
   return <>{inline(text.replace(/\s*\n\s*/g, " ").trim(), options)}</>;
+}
+
+/** The words a reader sees, without the Markdown marks, e.g. to measure them. */
+export function plainText(text: string): string {
+  const words = (node: ReactNode): string => {
+    if (typeof node === "string" || typeof node === "number") {
+      return String(node);
+    }
+    if (Array.isArray(node)) return node.map(words).join("");
+    if (isValidElement<{ children?: ReactNode }>(node)) {
+      return words(node.props.children);
+    }
+    return "";
+  };
+  return words(inline(text, {}));
 }
 
 /* --------------------------------------------------------------------- */
@@ -165,7 +180,7 @@ function safeHref(href: string) {
 }
 
 /**
- * Inline Markdown: escapes, {placeholders}, **bold**, *italic*, [links](url)
+ * Inline Markdown: escapes, `code`, {placeholders}, **bold**, *italic*, [links](url)
  * and line breaks (any new line inside a paragraph or a list item).
  */
 function inline(text: string, options: Options, key = "i"): ReactNode[] {
@@ -183,6 +198,15 @@ function inline(text: string, options: Options, key = "i"): ReactNode[] {
   let i = 0;
   while (i < text.length) {
     const rest = text.slice(i);
+
+    // `Code`, shown exactly as written (programs in the example tasks).
+    const code = rest.match(/^(`+)([\s\S]*?[^`])\1(?!`)/);
+    if (code) {
+      const content = /^ .* $/.test(code[2]) ? code[2].slice(1, -1) : code[2];
+      push(<code>{content}</code>);
+      i += code[0].length;
+      continue;
+    }
 
     // A placeholder, also when the editor escaped its braces: \{name\}.
     const variable = rest.match(/^\\?\{(\w+)\\?\}/);

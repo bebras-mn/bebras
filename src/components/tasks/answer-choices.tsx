@@ -8,18 +8,28 @@ import { cn } from "@/lib/utils";
 
 export type Choice = { key: string; content: ReactNode };
 
+export type ChoiceLabels = {
+  prompt: string;
+  check: string;
+  right: string;
+  wrong: string;
+  pickFirst: string;
+};
+
 /**
  * The answer choices of a task, to pick one and check it (WP2.1: «Аль нь зөв
  * хариулт вэ?», «Хариултаа шалгаарай», «Зөв бодлоо!», «Дахин бодоод
  * үзээрэй.»). Right and wrong show in green and red with an icon and words,
  * never colour alone (BR03). Checking a chosen answer also opens the way to
- * the answer and its explanation below the task (WP2.4 WEB-IN05).
+ * the answer and its explanation below the task (WP2.4 WEB-IN05). The words
+ * come from src/content/cms/task-page.json.
  */
 export function AnswerChoices({
   choices,
   correct,
   pictures = false,
   twoColumns = false,
+  labels,
 }: {
   choices: Choice[];
   correct: string;
@@ -27,6 +37,7 @@ export function AnswerChoices({
   pictures?: boolean;
   /** Short word choices sit two to a row on wider screens. */
   twoColumns?: boolean;
+  labels: ChoiceLabels;
 }) {
   const name = useId();
   const [selected, setSelected] = useState<string | null>(null);
@@ -47,7 +58,7 @@ export function AnswerChoices({
       {/* 44 px tap targets on phones (BR03); tighter rows on laptops. */}
       <fieldset className="mt-4 lg:mt-2">
         <legend className="font-display text-base font-medium text-ink-soft">
-          Аль нь зөв хариулт вэ?
+          {labels.prompt}
         </legend>
         <ul
           className={cn(
@@ -115,16 +126,14 @@ export function AnswerChoices({
 
       <div className="mt-4 flex flex-wrap items-center gap-3 lg:mt-2.5">
         <Button onClick={check} className="lg:min-h-10">
-          Хариултаа шалгаарай
+          {labels.check}
         </Button>
         <p role="status" className="min-h-0">
-          {result === "right" && <Verdict tone="right">Зөв бодлоо!</Verdict>}
-          {result === "wrong" && (
-            <Verdict tone="wrong">Дахин бодоод үзээрэй.</Verdict>
-          )}
+          {result === "right" && <Verdict tone="right">{labels.right}</Verdict>}
+          {result === "wrong" && <Verdict tone="wrong">{labels.wrong}</Verdict>}
           {result === "none" && (
             <span className="font-display text-ink-soft">
-              Эхлээд нэг хариултаа сонгоорой.
+              {labels.pickFirst}
             </span>
           )}
         </p>

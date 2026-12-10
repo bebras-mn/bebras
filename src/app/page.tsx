@@ -15,7 +15,7 @@ import { registrationStatus } from "@/config/registration";
 import { siteConfig } from "@/config/site";
 import home from "@/content/cms/pages/home.json";
 import { ageGroups } from "@/content/groups";
-import { getTask, homeTaskPicks } from "@/content/tasks";
+import { homeTask } from "@/content/tasks";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
 
@@ -67,7 +67,7 @@ export default function HomePage() {
         </SectionHeading>
         <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-6">
           {ageGroups.map((group) => {
-            const task = getTask(homeTaskPicks[group.id]);
+            const task = homeTask(group.id);
             if (!task) return null;
             return (
               <li key={group.id}>

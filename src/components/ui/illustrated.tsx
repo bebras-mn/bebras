@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import type { Picture } from "@/components/ui/figure";
+import general from "@/content/cms/general.json";
 import { cn } from "@/lib/utils";
 
 /**
@@ -41,18 +42,18 @@ export const illustrations = {
     src: "/illustrations/what-is-bebras.png",
     width: 186,
     height: 126,
-    alt: "Бебрасын «B» үсэгтэй шоо барьсан минж",
+    alt: general.pictures.whatIsBebras,
   },
   computationalThinking: {
     src: "/illustrations/computational-thinking.png",
     width: 182,
     height: 126,
-    alt: "Эвлүүлдгийн хэсгүүдийн дунд толгойгоо маажиж бодож буй минж",
+    alt: general.pictures.computationalThinking,
   },
   participation: {
     src: "/illustrations/participation.png",
     width: 163,
     height: 152,
-    alt: "Дэлхийн бөмбөрцгийг тойрон зогсох олон минж",
+    alt: general.pictures.participation,
   },
 } satisfies Record<string, Picture>;

@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 
+import general from "@/content/cms/general.json";
 import home from "@/content/cms/pages/home.json";
 import { ageGroups, gradeLabel } from "@/content/groups";
-import { getTask, homeTaskPicks } from "@/content/tasks";
+import { homeTask } from "@/content/tasks";
+import { fill } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
 /*
@@ -42,7 +44,7 @@ export function HeroScene() {
       />
 
       {ageGroups.map((group, i) => {
-        const task = getTask(homeTaskPicks[group.id]);
+        const task = homeTask(group.id);
         if (!task) return null;
         const a = (ANGLES[i] * Math.PI) / 180;
         const left = CENTER.x + ORBIT * Math.cos(a);
@@ -52,7 +54,10 @@ export function HeroScene() {
             key={group.id}
             href={`/tasks/${task.slug}` as Route}
             title={`${task.title}, ${gradeLabel(group)}`}
-            aria-label={`Жишээ бодлого: ${task.title}, ${gradeLabel(group)}`}
+            aria-label={fill(home.hero.taskLink, {
+              task: task.title,
+              grade: gradeLabel(group),
+            })}
             className={cn(
               "absolute z-10 grid size-[17%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ring-4 transition-transform duration-200 hover:scale-110",
               group.tone,
@@ -93,7 +98,7 @@ export function HeroScene() {
 
       <Image
         src="/brand/bebras-mongolia.png"
-        alt="Монгол Улсын төрийн далбаа барьсан Бебрасын минж"
+        alt={general.pictures.heroBeaver}
         width={333}
         height={300}
         priority

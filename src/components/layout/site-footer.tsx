@@ -43,15 +43,10 @@ export function SiteFooter() {
             </a>
           </p>
           <p>
-            Бодлого, зургуудыг{" "}
-            <a href={attribution.tasksUrl} className="underline">
-              bebras.org
-            </a>
-            -оос авч монгол хэлнээ орчуулав. Орчуулга нь эх бодлогын адил{" "}
-            <a href={attribution.licenseUrl} className="underline">
-              {attribution.license}
-            </a>{" "}
-            лицензтэй.
+            <RichInline
+              text={general.footer.license}
+              linkClassName="underline"
+            />
           </p>
           <p>
             <Link

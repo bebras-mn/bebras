@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { siteConfig } from "@/config/site";
+import general from "@/content/cms/general.json";
 import { cn } from "@/lib/utils";
 
 function isActive(href: string, pathname: string | null) {
@@ -17,7 +18,7 @@ function isActive(href: string, pathname: string | null) {
 /** Main menu on laptops and desktops: white words on the brand-blue bar. */
 function DesktopMenu({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Үндсэн цэс">
+    <nav aria-label={general.labels.mainMenu}>
       <ul className="flex items-center gap-0.5 xl:gap-1">
         {siteConfig.nav.map((item) => {
           const active = isActive(item.href, pathname);
@@ -55,7 +56,7 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
   }, [pathname]);
 
   return (
-    <nav aria-label="Үндсэн цэс" className="lg:hidden">
+    <nav aria-label={general.labels.mainMenu} className="lg:hidden">
       <details ref={menu} className="group">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-3 font-display font-medium text-sky ring-2 ring-sky ring-inset hover:bg-sky-soft [&::-webkit-details-marker]:hidden">
           <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none">
@@ -74,7 +75,7 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
               strokeLinecap="round"
             />
           </svg>
-          Цэс
+          {general.labels.menuButton}
         </summary>
         <ul className="absolute inset-x-0 top-full border-y border-line bg-paper px-5 py-2 shadow-[0_12px_24px_-16px_rgba(18,59,112,0.35)] sm:px-8">
           {siteConfig.nav.map((item) => {

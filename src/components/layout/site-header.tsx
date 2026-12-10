@@ -4,6 +4,8 @@ import { Suspense } from "react";
 
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
+import general from "@/content/cms/general.json";
+import { fill } from "@/lib/rich-text";
 
 import {
   DesktopNav,
@@ -23,7 +25,7 @@ export function SiteHeader() {
         <Link
           href="/"
           className="-ml-1 flex items-center gap-3 rounded-xl p-1"
-          aria-label={`${siteConfig.name}: нүүр хуудас`}
+          aria-label={fill(general.labels.homeLink, { name: siteConfig.name })}
         >
           <Image
             src="/brand/bebras-mongolia.png"

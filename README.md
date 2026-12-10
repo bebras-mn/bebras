@@ -51,6 +51,9 @@ The text and numbers live in `src/content/cms/`, which the organiser edits at
 | ------------------------------------------------- | ------------------------------------------------ |
 | Any page's title, lead, text, FAQ, lists          | `src/content/cms/pages/<page>.json` (`/admin`)   |
 | Site name, slogan, menu, tabs, buttons, footer    | `src/content/cms/general.json` (`/admin`)        |
+| Picture alt texts, error page, small labels       | `src/content/cms/general.json` (`/admin`)        |
+| Words on every task page, levels, topics          | `src/content/cms/task-page.json` (`/admin`)      |
+| Example tasks (text, pictures, answers)           | `src/content/cms/tasks/<slug>.json` (`/admin`)   |
 | Registration and contest dates, their links       | `src/content/cms/registration.json` (`/admin`)   |
 | Number of tasks, contest time, starting score     | `src/content/cms/contest.json` (`/admin`)        |
 | Organiser, phone, e-mail on the contact page      | `src/content/cms/contact.json` (`/admin`)        |
@@ -60,7 +63,8 @@ The text and numbers live in `src/content/cms/`, which the organiser edits at
 | Points for right and wrong answers                | `src/config/contest.ts`                          |
 | Page layout                                       | `src/app/<route>/page.tsx`                       |
 | The six categories (grades, colours)              | `src/content/groups.ts`                          |
-| Example tasks                                     | `src/content/tasks/` (one file per task)         |
+| How tasks are read and laid out                   | `src/content/tasks/`, `src/components/tasks/`    |
+| Diagrams drawn in code (tree, graph, robot, …)    | `src/components/tasks/diagrams/`                 |
 | Colours, fonts and other design tokens            | `src/app/globals.css`                            |
 | Images                                            | `public/` (`brand/`, `illustrations/`, `tasks/`) |
 
@@ -70,8 +74,9 @@ src/
 ├── components/     UI pieces, grouped by where they are used
 │   └── ui/         Shared primitives (button, container, grade chip, …)
 ├── config/         Dates, contest numbers, contact, site settings (read from cms/)
-├── content/        Sections, categories, example tasks, placeholders
-│   └── cms/        The JSON files the /admin editor changes; pages/ per page
+├── content/        Sections, categories, task loader, placeholders
+│   └── cms/        The JSON files the /admin editor changes; pages/ per page,
+│                   tasks/ per example task
 └── lib/            Small helpers (Markdown renderer, Mongolian ordinals, …)
 ```
 
@@ -157,13 +162,20 @@ once Cloudflare builds the site from this repository (see Deploying).
 description and text; the FAQ; the history milestones; the benefits on the home
 page; the six skills on «Сэдвийн агуулга»; the steps of the contest
 instructions; the menu, tabs, buttons and footer; the registration dates and
-links, contest numbers and contact details; and the approval switch for the
-awards block. Placeholders such as `{contestDates}` are explained in the
-editor's hints.
+links, contest numbers and contact details; the approval switch for the
+awards block; the example tasks (story, pictures, question, choices, answer,
+solution, order, and new tasks); the words around them (levels, topics,
+answer check); picture alt texts; the error page; and the licence credit.
+Placeholders such as `{contestDates}` are explained in the editor's hints,
+and fields that only show at certain times say when. Each form has a «View on
+Live Site» link to its page.
 
-**What stays in code:** the example tasks (their pictures and diagrams are
-code), the page layout and design, the points table, the category colours and
-grades, the image alt texts, and the licence credit in the footer.
+**What stays in code:** the page layout and design; the six diagrams drawn in
+code and the words inside them (`src/components/tasks/diagrams/`); the points
+for right and wrong answers; the category colours and grades; and words built
+from numbers by Mongolian grammar (dates such as «2026 оны 12 дугаар сарын
+3», «5–6 дугаар анги», «15 бодлого • 40 минут»). A task picture uploaded in the
+editor must be PNG or JPG; the build reads its size from the file.
 
 The CMS checks each field (numbers, ranges, required). The build also checks
 the dates (`src/config/registration.ts`); if they are out of order it stops,

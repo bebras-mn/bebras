@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 import { contestRules, points, taskCount } from "@/config/contest";
+import format from "@/content/cms/pages/contest-format.json";
+import scoring from "@/content/cms/pages/contest-scoring.json";
 import { ageGroups } from "@/content/groups";
 import { difficultyLabel } from "@/content/tasks";
 import { cn } from "@/lib/utils";
@@ -59,8 +61,13 @@ const tightCell = "px-1 py-2.5 text-center sm:px-4";
 export function ScoreTable({ className }: { className?: string }) {
   return (
     <Table
-      caption="Бодлогын оноо"
-      head={["Түвшин", "Зөв", "Буруу", "Хариулаагүй"]}
+      caption={scoring.table.caption}
+      head={[
+        scoring.table.level,
+        scoring.table.right,
+        scoring.table.wrong,
+        scoring.table.blank,
+      ]}
       className={cn("max-w-[30rem]", className)}
     >
       {(["easy", "medium", "hard"] as const).map((level) => (
@@ -88,8 +95,15 @@ export function ScoreTable({ className }: { className?: string }) {
 export function FormatTable({ className }: { className?: string }) {
   return (
     <Table
-      caption="Ангиллын бодлогын тоо, хугацаа"
-      head={["Анги", "Хялбар", "Дунд", "Хүнд", "Нийт", "Минут"]}
+      caption={format.table.caption}
+      head={[
+        format.table.grade,
+        format.table.easy,
+        format.table.medium,
+        format.table.hard,
+        format.table.total,
+        format.table.minutes,
+      ]}
       className={cn("max-w-[40rem]", className)}
     >
       {ageGroups.map((group) => {

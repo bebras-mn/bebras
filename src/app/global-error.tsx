@@ -4,6 +4,8 @@
 // and imports global styles itself.
 import { useEffect } from "react";
 
+import general from "@/content/cms/general.json";
+
 import "./globals.css";
 
 export default function GlobalError({
@@ -21,17 +23,15 @@ export default function GlobalError({
   return (
     <html lang="mn">
       <body className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <title>Алдаа гарлаа</title>
-        <h1 className="text-3xl font-semibold">Сайтыг ачаалж чадсангүй</h1>
-        <p className="max-w-[44ch] text-ink-soft">
-          Гэнэтийн алдаа гарлаа. Дахин оролдоно уу.
-        </p>
+        <title>{general.error.siteTab}</title>
+        <h1 className="text-3xl font-semibold">{general.error.siteTitle}</h1>
+        <p className="max-w-[44ch] text-ink-soft">{general.error.siteText}</p>
         <button
           type="button"
           onClick={() => retry()}
           className="min-h-12 rounded-xl bg-sky px-5 font-medium text-paper"
         >
-          Дахин оролдох
+          {general.error.retry}
         </button>
       </body>
     </html>

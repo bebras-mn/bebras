@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import type { Picture } from "@/components/ui/figure";
 import type { GroupId } from "@/content/groups";
 
@@ -8,74 +6,77 @@ export type Difficulty = "easy" | "medium" | "hard";
 /** Topic codes printed on the official examples (bebras.org/task-examples). */
 export type TopicCode = "ALG" | "STRUC" | "INF" | "USE" | "SOC";
 
-export type TaskOption = { key: string; content: ReactNode };
+/**
+ * Diagrams drawn in code (src/components/tasks/diagrams/). A task places one
+ * by its name; the drawing and its words stay in code.
+ */
+export const diagramNames = [
+  "dress-code-tree",
+  "friends-graph",
+  "password-machine",
+  "password-rules",
+  "robot-compass",
+  "robot-solution",
+] as const;
+
+export type DiagramName = (typeof diagramNames)[number];
+
+/**
+ * One piece of a task's story, solution or explanation. Text is Markdown
+ * (src/lib/rich-text.tsx). `right` puts the piece in the right-hand column on
+ * laptop and desktop screens; a task with no such piece flows through two
+ * balanced columns.
+ */
+export type Block = { right: boolean } & (
+  | { type: "text"; text: string; small: boolean }
+  | { type: "picture"; image: Picture; scale: number; caption?: string }
+  | { type: "diagram"; diagram: DiagramName; caption?: string; beside?: string }
+  | {
+      type: "table";
+      /** Rows of cells; the first row is the heading. */
+      rows: string[][];
+      /** Numbers in small circles, as in the laundry timetable. */
+      circles: boolean;
+      /** Read out for an empty cell in a table with circles. */
+      empty?: string;
+    }
+  | { type: "pairs"; items: { text: string; image: Picture; scale: number }[] }
+);
+
+/** An answer choice: words, or a picture with the letter drawn in it. */
+export type TaskOption = { key: string; text: string; image?: Picture };
 
 export type Task = {
+  /** The page address, /tasks/<slug>: the file name in src/content/cms/tasks/. */
   slug: string;
+  /** Place in the task list (bebras.org order, youngest group first). */
+  order: number;
   title: string;
   /** English title on bebras.org. */
   original: string;
   group: GroupId;
   difficulty: Difficulty;
-  topics?: TopicCode[];
+  topics: TopicCode[];
   /** Small picture for task lists. */
   icon: Picture;
   /** The story and pictures. */
-  body: ReactNode;
+  body: Block[];
   /** The question itself, shown above the options. */
-  question: ReactNode;
-  options?: TaskOption[];
-  /**
-   * When the answer choices are pictures, one per choice (the letter is drawn
-   * in each). Shown 2 × 2 on phones so details stay large enough to compare.
-   */
-  optionPictures?: { key: string; image: Picture }[];
-  answer: { key?: string; text: ReactNode };
-  solution: ReactNode;
-  informatics: ReactNode;
+  question: string;
+  options: TaskOption[];
+  /** The key of the right option, and the answer in words. */
+  answer: { key?: string; text: string };
+  solution: Block[];
+  informatics: Block[];
   /** The explanation was written by us: bebras.org publishes none. */
-  ownSolution?: boolean;
-  /**
-   * Layout on laptop and desktop screens, for tasks that need help to fit on
-   * one screen. By default the story and question flow through two balanced
-   * columns.
-   */
-  layout?: TaskLayout;
-};
-
-export type TaskLayout = {
-  /**
-   * Blocks of the body (counted from 0) for the right column; the rest go
-   * left. Without it the blocks flow through two balanced columns.
-   */
-  right?: number[];
-  /** The column the question goes under. */
-  question?: "left" | "right";
-  /** A wider right column, for a large diagram. */
-  wideRight?: boolean;
-  /** The tallest a picture may be, as a CSS length, when space is tight. */
-  pictureMax?: string;
-};
-
-export const difficultyLabel: Record<Difficulty, string> = {
-  easy: "Хялбар",
-  medium: "Дунд",
-  hard: "Хүнд",
-};
-
-export const topicLabel: Record<TopicCode, string> = {
-  ALG: "Алгоритм",
-  STRUC: "Бүтэц ба зүй тогтол",
-  INF: "Мэдээлэл",
-  USE: "Компьютер ашиглах",
-  SOC: "Технологи ба нийгэм",
-};
-
-/** What each topic covers, for the topics page. */
-export const topicAbout: Record<TopicCode, string> = {
-  ALG: "алгоритмын сэтгэлгээ, программчлал",
-  STRUC: "бүтэц, загвар, байрлал: мод, граф, хослол",
-  INF: "мэдээллийг ойлгох, дүрслэх: тэмдэгт, тоо, зураг, кодлох",
-  USE: "компьютерын систем, үйлчилгээг ашиглах",
-  SOC: "мэдээллийн технологи ба нийгэм: хувийн нууц, ёс зүй, хууль",
+  ownSolution: boolean;
+  /** Layout on laptop and desktop screens. */
+  layout: {
+    /** The column the question goes under, when the story is split. */
+    question: "left" | "right";
+    /** A wider right column, for a large diagram. */
+    wideRight: boolean;
+    /** The tallest a picture may be, as a CSS length, when space is tight. */
+    pictureMax?: string;
+  };
 };

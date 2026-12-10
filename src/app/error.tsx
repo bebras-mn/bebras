@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import general from "@/content/cms/general.json";
 
 // Named ErrorPage (not Error) so `instanceof Error` below refers to the global.
 export default function ErrorPage({
@@ -25,15 +26,14 @@ export default function ErrorPage({
 
   return (
     <Container className="flex flex-1 flex-col items-start justify-center gap-4 py-24">
-      <h1 className="text-3xl font-semibold">Хуудсыг ачаалж чадсангүй</h1>
-      <p className="max-w-[52ch] text-ink-soft">
-        Гэнэтийн алдаа гарлаа. Дахин оролдоно уу, болохгүй бол түр хүлээгээд
-        хуудсаа дахин нээнэ үү.
-      </p>
+      <h1 className="text-3xl font-semibold">{general.error.title}</h1>
+      <p className="max-w-[52ch] text-ink-soft">{general.error.text}</p>
       {digest && (
-        <p className="text-sm text-ink-soft">Алдааны дугаар: {digest}</p>
+        <p className="text-sm text-ink-soft">
+          {general.error.code} {digest}
+        </p>
       )}
-      <Button onClick={() => retry()}>Дахин оролдох</Button>
+      <Button onClick={() => retry()}>{general.error.retry}</Button>
     </Container>
   );
 }

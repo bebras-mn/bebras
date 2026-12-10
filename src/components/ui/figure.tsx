@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import general from "@/content/cms/general.json";
 import { cn } from "@/lib/utils";
 
 export type Picture = {
@@ -77,7 +78,7 @@ export function DiagramFrame({
       </div>
       {scroll && (
         <p className="mt-2 text-sm text-ink-soft md:hidden">
-          Зургийг хажуу тийш гүйлгэж бүтнээр нь харна уу.
+          {general.labels.scrollHint}
         </p>
       )}
       {caption && (

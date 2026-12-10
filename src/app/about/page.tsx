@@ -5,6 +5,7 @@ import { SectionPage } from "@/components/section/section-page";
 import type { Picture } from "@/components/ui/figure";
 import { Illustrated, illustrations } from "@/components/ui/illustrated";
 import { rules } from "@/config/rules";
+import general from "@/content/cms/general.json";
 import page from "@/content/cms/pages/about.json";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
@@ -18,7 +19,7 @@ const mongolianBeaver: Picture = {
   src: "/brand/bebras-mongolia.png",
   width: 333,
   height: 300,
-  alt: "Монгол Улсын төрийн далбаа барьсан, биедээ Монгол орны газрын зургийг дүрсэлсэн минж",
+  alt: general.pictures.aboutBeaver,
 };
 
 /** Text: src/content/cms/pages/about.json (edited at /admin). */

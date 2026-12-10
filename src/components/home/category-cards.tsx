@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { countAndTime } from "@/config/contest";
+import general from "@/content/cms/general.json";
 import {
   type AgeGroup,
   ageGroups,
@@ -49,7 +50,7 @@ export function CategoryCards({
           <p className="mt-1 text-base text-ink">{countAndTime(group)}</p>
           <p className="mt-auto flex flex-wrap gap-2 pt-4">
             <CardLink href={instructionsPath(group) as Route} group={group}>
-              Заавар
+              {general.categoryCards.instructions}
             </CardLink>
             <CardLink
               href={
@@ -59,7 +60,7 @@ export function CategoryCards({
               }
               group={group}
             >
-              Жишээ бодлого
+              {general.categoryCards.tasks}
             </CardLink>
           </p>
         </li>

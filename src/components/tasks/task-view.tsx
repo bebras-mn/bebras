@@ -1,20 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Children,
-  type CSSProperties,
-  isValidElement,
-  type ReactNode,
-} from "react";
+import type { CSSProperties } from "react";
 
 import { AnswerChoices, type Choice } from "@/components/tasks/answer-choices";
 import { AfterAnswer, AnswerProvider } from "@/components/tasks/answer-state";
+import { TaskBlocks } from "@/components/tasks/task-blocks";
 import { Container } from "@/components/ui/container";
 import { Disclosure } from "@/components/ui/disclosure";
 import { GradeChip, Tag } from "@/components/ui/grade-chip";
-import { attribution } from "@/content/attribution";
+import general from "@/content/cms/general.json";
+import page from "@/content/cms/task-page.json";
 import { anchor, getGroup, gradeLabel } from "@/content/groups";
 import { difficultyLabel, type Task, tasks, topicLabel } from "@/content/tasks";
+import { fill, plainText, RichInline } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,6 +33,9 @@ const worksheet = cn(
  * box with the answer and its explanation. Where there are choices, the box
  * appears once the student has checked an answer (WP2.4 WEB-IN05).
  *
+ * The task is src/content/cms/tasks/<slug>.json and the words around it
+ * src/content/cms/task-page.json, both edited at /admin.
+ *
  * On laptop and desktop screens the story, pictures and question sit in two
  * columns under a slim title band, so the whole task is on screen when the
  * page opens. Phones keep one column, in reading order. The band wears the
@@ -45,32 +46,27 @@ export function TaskView({ task }: { task: Task }) {
   const index = tasks.findIndex((t) => t.slug === task.slug);
   const prev = tasks[index - 1];
   const next = tasks[index + 1];
-  const hasChoices = Boolean(
-    (task.options || task.optionPictures) && task.answer.key,
-  );
+  const hasChoices = task.options.length > 0 && Boolean(task.answer.key);
 
   const answerBox = (
     <Disclosure
       tone="gold"
-      summary="Яагаад ийм хариу гарсан бэ?"
+      summary={page.answerTitle}
       className="mt-8 max-w-[44rem]"
     >
       <div className="prose-mn">
         <p className="text-xl">
           <strong>
-            Зөв хариулт:
+            {page.correctAnswer}
             {task.answer.key ? ` ${task.answer.key}.` : ""}
           </strong>{" "}
-          {task.answer.text}
+          <RichInline text={task.answer.text} />
         </p>
-        {task.solution}
-        <h3>Нэмэлт тайлбар</h3>
-        {task.informatics}
+        <TaskBlocks blocks={task.solution} />
+        <h3>{page.moreTitle}</h3>
+        <TaskBlocks blocks={task.informatics} />
         {task.ownSolution && (
-          <p className="text-base text-ink-soft">
-            bebras.org энэ бодлогын тайлбарыг нийтлээгүй тул тайлбарыг бид
-            бичив.
-          </p>
+          <p className="text-base text-ink-soft">{page.ownSolution}</p>
         )}
       </div>
     </Disclosure>
@@ -82,14 +78,14 @@ export function TaskView({ task }: { task: Task }) {
         <div className={cn("border-b-2", group.tone, group.edge)}>
           <Container className="py-4 sm:py-5">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-              <nav aria-label="Зам" className="text-base">
+              <nav aria-label={page.breadcrumb} className="text-base">
                 <ol className="flex flex-wrap items-center gap-x-2 text-ink-soft">
                   <li>
                     <Link
                       href="/tasks"
                       className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sky lg:min-h-0"
                     >
-                      Жишээ бодлого
+                      {general.menu.tasks}
                     </Link>
                   </li>
                   <li aria-hidden>/</li>
@@ -105,8 +101,12 @@ export function TaskView({ task }: { task: Task }) {
               </nav>
               <div className="flex flex-wrap items-center gap-2">
                 <GradeChip group={group} showCategory />
-                <Tag>Түвшин: {difficultyLabel[task.difficulty]}</Tag>
-                {task.topics?.map((code) => (
+                <Tag>
+                  {fill(page.level, {
+                    level: difficultyLabel[task.difficulty],
+                  })}
+                </Tag>
+                {task.topics.map((code) => (
                   <Tag key={code}>{topicLabel[code]}</Tag>
                 ))}
               </div>
@@ -118,14 +118,16 @@ export function TaskView({ task }: { task: Task }) {
         </div>
 
         <Container className="pt-6">
-          {task.layout?.right ? (
-            <SplitWorksheet task={task} right={task.layout.right} />
+          {task.body.some((block) => block.right) ? (
+            <SplitWorksheet task={task} />
           ) : (
             <div
               className={cn("lg:columns-2 lg:gap-12", worksheet)}
               style={pictureMaxStyle(task)}
             >
-              <div className="prose-mn lg:max-w-none">{task.body}</div>
+              <div className="prose-mn lg:max-w-none">
+                <TaskBlocks blocks={task.body} />
+              </div>
               <Question task={task} className="mt-6" />
             </div>
           )}
@@ -133,31 +135,19 @@ export function TaskView({ task }: { task: Task }) {
           {hasChoices ? <AfterAnswer>{answerBox}</AfterAnswer> : answerBox}
 
           <nav
-            aria-label="Бусад бодлого"
+            aria-label={page.otherTasks}
             className="mt-14 grid max-w-[44rem] gap-3 sm:grid-cols-2"
           >
-            {prev ? <Neighbour task={prev} label="Өмнөх бодлого" /> : <span />}
-            {next && (
-              <Neighbour task={next} label="Дараагийн бодлого" alignEnd />
-            )}
+            {prev ? <Neighbour task={prev} label={page.previous} /> : <span />}
+            {next && <Neighbour task={next} label={page.next} alignEnd />}
           </nav>
 
           <p className="mt-10 max-w-[44rem] text-base text-ink-soft">
-            Эх бодлого: «{task.original}»,{" "}
-            <a
-              href={attribution.tasksUrl}
-              className="underline underline-offset-4"
-            >
-              bebras.org
-            </a>
-            . Орчуулга{" "}
-            <a
-              href={attribution.licenseUrl}
-              className="underline underline-offset-4"
-            >
-              {attribution.license}
-            </a>{" "}
-            лицензтэй.
+            <RichInline
+              text={page.source}
+              vars={{ original: task.original }}
+              linkClassName="underline underline-offset-4"
+            />
           </p>
         </Container>
       </article>
@@ -167,28 +157,23 @@ export function TaskView({ task }: { task: Task }) {
 
 /** A task's own limit on picture height, if it sets one. */
 function pictureMaxStyle(task: Task): CSSProperties | undefined {
-  const max = task.layout?.pictureMax;
+  const max = task.layout.pictureMax;
   return max ? ({ "--picture-max": max } as CSSProperties) : undefined;
 }
 
 /**
- * Fixed columns for tasks that choose them: the chosen blocks of the story on
- * the right, the rest on the left, and the question under one of them. Phones
- * stack the left blocks, then the right ones, then the question.
+ * Fixed columns for tasks that choose them: the story pieces marked for the
+ * right on the right, the rest on the left, and the question under one of
+ * them. Phones stack the left pieces, then the right ones, then the question.
  */
-function SplitWorksheet({ task, right }: { task: Task; right: number[] }) {
-  const questionLeft = task.layout?.question === "left";
-  const blocks = Children.toArray(
-    isValidElement<{ children?: ReactNode }>(task.body)
-      ? task.body.props.children
-      : task.body,
-  );
+function SplitWorksheet({ task }: { task: Task }) {
+  const questionLeft = task.layout.question === "left";
 
   return (
     <div
       className={cn(
         "grid gap-x-12 gap-y-6 lg:items-start",
-        task.layout?.wideRight
+        task.layout.wideRight
           ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
           : "lg:grid-cols-2",
         worksheet,
@@ -201,7 +186,7 @@ function SplitWorksheet({ task, right }: { task: Task; right: number[] }) {
           !questionLeft && "lg:row-span-2",
         )}
       >
-        {blocks.filter((_, i) => !right.includes(i))}
+        <TaskBlocks blocks={task.body.filter((block) => !block.right)} />
       </div>
       <div
         className={cn(
@@ -209,7 +194,7 @@ function SplitWorksheet({ task, right }: { task: Task; right: number[] }) {
           questionLeft && "lg:row-span-2",
         )}
       >
-        {blocks.filter((_, i) => right.includes(i))}
+        <TaskBlocks blocks={task.body.filter((block) => block.right)} />
       </div>
       <Question
         task={task}
@@ -229,25 +214,25 @@ function SplitWorksheet({ task, right }: { task: Task; right: number[] }) {
  * only; its answer is in the box below.
  */
 function Question({ task, className }: { task: Task; className?: string }) {
-  const shortOptions = task.options?.every(
-    (o) => plainText(o.content).length <= 24,
+  const pictures = task.options.some((o) => o.image);
+  const shortOptions = task.options.every(
+    (o) => plainText(o.text).length <= 24,
   );
-  const pictures = Boolean(task.optionPictures);
-  const choices: Choice[] | undefined = task.optionPictures
-    ? task.optionPictures.map(({ key, image }) => ({
-        key,
-        content: (
-          <Image
-            src={image.src}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            sizes="(min-width: 640px) 160px, 45vw"
-            className="h-auto w-full max-w-[12rem]"
-          />
-        ),
-      }))
-    : task.options;
+  const choices: Choice[] = task.options.map(({ key, text, image }) => ({
+    key,
+    content: image ? (
+      <Image
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        sizes="(min-width: 640px) 160px, 45vw"
+        className="h-auto w-full max-w-[12rem]"
+      />
+    ) : (
+      <RichInline text={text} />
+    ),
+  }));
 
   return (
     <section
@@ -258,29 +243,20 @@ function Question({ task, className }: { task: Task; className?: string }) {
       )}
     >
       <h2 id="question" className="text-[1.5rem] leading-snug font-semibold">
-        {task.question}
+        <RichInline text={task.question} />
       </h2>
 
-      {choices && task.answer.key && (
+      {choices.length > 0 && task.answer.key && (
         <AnswerChoices
           choices={choices}
           correct={task.answer.key}
           pictures={pictures}
           twoColumns={shortOptions}
+          labels={page.choices}
         />
       )}
     </section>
   );
-}
-
-/** The visible text of an answer option, to tell short options from long. */
-function plainText(node: ReactNode): string {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(plainText).join("");
-  if (isValidElement<{ children?: ReactNode }>(node)) {
-    return plainText(node.props.children);
-  }
-  return "";
 }
 
 function Neighbour({

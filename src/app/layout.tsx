@@ -5,6 +5,7 @@ import Script from "next/script";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/config/site";
+import general from "@/content/cms/general.json";
 
 import "./globals.css";
 
@@ -50,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="#main"
           className="sr-only z-50 rounded-xl bg-sky px-4 py-3 font-display text-paper focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
         >
-          Үндсэн агуулга руу шилжих
+          {general.labels.skipLink}
         </a>
         <SiteHeader />
         <main id="main" className="flex flex-1 flex-col">
