@@ -1,4 +1,4 @@
-import data from "@/content/cms/approvals.json";
+import { approvals } from "@/content";
 
 /**
  * Rules the organiser has not approved yet stay hidden. The flags are in
@@ -9,5 +9,5 @@ import data from "@/content/cms/approvals.json";
  */
 export const rules = {
   /** The awards block on /about (AB-05: hidden until the rules are approved). */
-  awardsApproved: data.awardsApproved === true,
+  awardsApproved: approvals.awardsApproved,
 };

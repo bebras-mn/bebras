@@ -1,25 +1,18 @@
 import type { Picture } from "@/components/ui/figure";
-import type { GroupId } from "@/content/groups";
+import type {
+  DiagramName,
+  Difficulty,
+  GroupId,
+  TopicCode,
+} from "@/content/schema";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type { DiagramName, Difficulty, TopicCode };
 
-/** Topic codes printed on the official examples (bebras.org/task-examples). */
-export type TopicCode = "ALG" | "STRUC" | "INF" | "USE" | "SOC";
-
-/**
- * Diagrams drawn in code (src/components/tasks/diagrams/). A task places one
- * by its name; the drawing and its words stay in code.
+/*
+ * An example task as the pages use it: the checked file
+ * (src/content/schema.ts `task`) with each picture's size read from its file
+ * and each table split into rows.
  */
-export const diagramNames = [
-  "dress-code-tree",
-  "friends-graph",
-  "password-machine",
-  "password-rules",
-  "robot-compass",
-  "robot-solution",
-] as const;
-
-export type DiagramName = (typeof diagramNames)[number];
 
 /**
  * One piece of a task's story, solution or explanation. Text is Markdown

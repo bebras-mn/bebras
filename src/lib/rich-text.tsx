@@ -1,14 +1,22 @@
+import type { Root } from "mdast";
+import { toString } from "mdast-util-to-string";
 import type { Route } from "next";
 import Link from "next/link";
-import { Fragment, isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import Markdown, { type Components } from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
 
 /*
- * Text from the CMS (src/content/cms/) is Markdown: paragraphs, ## and ###
- * headings, - and 1. lists, **bold**, *italic*, `code` and [links](/path). It may hold
- * {placeholders} such as {contestDates}, filled from the site's data
- * (src/content/vars.tsx), so a date or a number is written in one place only.
+ * Text from the CMS (src/content/cms/) is Markdown (CommonMark), as the
+ * editor writes it: paragraphs, ## and ### headings, lists, **bold**,
+ * *italic*, `code` and [links](/path). A new line inside a paragraph is kept,
+ * as the editor shows it. HTML in the text is shown as text.
  *
- * Only these elements are produced; any HTML in the text is shown as text.
+ * The text may hold {placeholders} such as {contestDates}, filled from the
+ * site's data (src/content/vars.tsx), so a date or a number is written in one
+ * place only.
  */
 
 export type Vars = Record<string, ReactNode>;
@@ -33,257 +41,151 @@ export function fill(
 /** Block text: paragraphs, headings and lists. */
 export function Rich({
   text,
-  vars,
-  linkClassName,
   paragraphClassName,
+  ...options
 }: Options & { text: string; paragraphClassName?: string }) {
-  const options = { vars, linkClassName };
-  return (
-    <>
-      {parseBlocks(text).map((block, i) => {
-        switch (block.type) {
-          case "h2":
-            return <h2 key={i}>{inline(block.text, options)}</h2>;
-          case "h3":
-            return <h3 key={i}>{inline(block.text, options)}</h3>;
-          case "ul":
-            return (
-              <ul key={i}>
-                {block.items.map((item, j) => (
-                  <li key={j}>{inline(item, options)}</li>
-                ))}
-              </ul>
-            );
-          case "ol":
-            return (
-              <ol key={i}>
-                {block.items.map((item, j) => (
-                  <li key={j}>{inline(item, options)}</li>
-                ))}
-              </ol>
-            );
-          default:
-            return (
-              <p key={i} className={paragraphClassName}>
-                {inline(block.text, options)}
-              </p>
-            );
-        }
-      })}
-    </>
-  );
+  return render(text, options, {
+    p: ({ children }) => <p className={paragraphClassName}>{children}</p>,
+  });
 }
 
 /** One line of text inside an element the page already has. */
 export function RichInline({ text, ...options }: Options & { text: string }) {
-  return <>{inline(text.replace(/\s*\n\s*/g, " ").trim(), options)}</>;
+  // One line: never a heading, a list or a quote, even if it starts like one.
+  const line = text
+    .replace(/\s*\n\s*/g, " ")
+    .trim()
+    .replace(/^(\d{1,9})([.)])(\s|$)/, "$1\\$2$3")
+    .replace(/^([-+*]|#{1,6})(\s|$)/, "\\$1$2")
+    .replace(/^>/, "\\>");
+  return render(line, options, { p: ({ children }) => <>{children}</> });
 }
 
 /** The words a reader sees, without the Markdown marks, e.g. to measure them. */
 export function plainText(text: string): string {
-  const words = (node: ReactNode): string => {
-    if (typeof node === "string" || typeof node === "number") {
-      return String(node);
-    }
-    if (Array.isArray(node)) return node.map(words).join("");
-    if (isValidElement<{ children?: ReactNode }>(node)) {
-      return words(node.props.children);
-    }
-    return "";
-  };
-  return words(inline(text, {}));
+  return toString(unified().use(remarkParse).parse(text));
 }
 
 /* --------------------------------------------------------------------- */
 
-type Block =
-  | { type: "p" | "h2" | "h3"; text: string }
-  | { type: "ul" | "ol"; items: string[] };
-
-const bullet = /^\s*[-*+]\s+/;
-const numbered = /^\s*\d+[.)]\s+/;
-
-function parseBlocks(text: string): Block[] {
-  const blocks: Block[] = [];
-  const chunks = text
-    .replace(/\r\n?/g, "\n")
-    .split(/\n\s*\n/)
-    .map((chunk) => chunk.replace(/^\n+|\s+$/g, ""))
-    .filter(Boolean);
-
-  for (const chunk of chunks) {
-    let lines = chunk.split("\n");
-    // A heading line may be followed by text without a blank line between.
-    while (lines.length && /^#{2,6}\s/.test(lines[0])) {
-      const level = lines[0].match(/^#+/)![0].length;
-      blocks.push({
-        type: level === 2 ? "h2" : "h3",
-        text: lines[0].replace(/^#+\s+/, "").replace(/\s+#*$/, ""),
-      });
-      lines = lines.slice(1);
-    }
-    if (!lines.length) continue;
-
-    const list = bullet.test(lines[0])
-      ? "ul"
-      : numbered.test(lines[0])
-        ? "ol"
-        : undefined;
-    if (list) {
-      // A line without a marker continues the item above it (Shift+Enter in
-      // the editor), as in CommonMark.
-      const marker = list === "ul" ? bullet : numbered;
-      const items: string[] = [];
-      for (const line of lines) {
-        if (marker.test(line)) items.push(line.replace(marker, ""));
-        else items[items.length - 1] += `\n${line.trim()}`;
-      }
-      // A list written with blank lines between its items stays one list.
-      const last = blocks.at(-1);
-      if (last && last.type === list) last.items.push(...items);
-      else blocks.push({ type: list, items });
-      continue;
-    }
-
-    blocks.push({ type: "p", text: lines.join("\n") });
-  }
-  return blocks;
+function render(text: string, options: Options, components: Components) {
+  const vars = options.vars ?? {};
+  return (
+    <Markdown
+      remarkPlugins={[remarkBreaks, tightLists, [placeholders, vars]]}
+      allowedElements={allowed}
+      unwrapDisallowed
+      // SafeLink decides which links are kept (tel: too).
+      urlTransform={(url) => url}
+      components={{
+        h1: ({ children }) => <h2>{children}</h2>,
+        h4: ({ children }) => <h3>{children}</h3>,
+        h5: ({ children }) => <h3>{children}</h3>,
+        h6: ({ children }) => <h3>{children}</h3>,
+        a: ({ href, children }) => (
+          <SafeLink href={href} className={options.linkClassName}>
+            {children}
+          </SafeLink>
+        ),
+        span: (props) => {
+          const name = (props as { "data-var"?: string })["data-var"];
+          return name === undefined ? null : vars[name];
+        },
+        ...components,
+      }}
+    >
+      {text}
+    </Markdown>
+  );
 }
 
-const entities: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-};
+/** Elements the text may produce; anything else keeps only its words. */
+const allowed = [
+  ...["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li"],
+  ...["strong", "em", "code", "a", "br", "span"],
+];
 
-function decode(text: string) {
-  return text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (match, code: string) => {
-    if (code[0] === "#") {
-      const n =
-        code[1].toLowerCase() === "x"
-          ? parseInt(code.slice(2), 16)
-          : parseInt(code.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : match;
-    }
-    return entities[code.toLowerCase()] ?? match;
-  });
-}
-
-function safeHref(href: string) {
+/** Site pages through next/link; web, mail and phone links as they are. */
+function SafeLink({
+  href = "",
+  className,
+  children,
+}: {
+  href?: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const url = href.trim();
-  if (/^(\/(?!\/)|#)/.test(url)) return { url, internal: true };
-  if (/^(https?:|mailto:|tel:)/i.test(url)) return { url, internal: false };
-  return undefined;
+  if (/^(\/(?!\/)|#)/.test(url)) {
+    return (
+      <Link href={url as Route} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  if (/^(https?:|mailto:|tel:)/i.test(url)) {
+    return (
+      <a href={url} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return <>{children}</>;
 }
 
 /**
- * Inline Markdown: escapes, `code`, {placeholders}, **bold**, *italic*, [links](url)
- * and line breaks (any new line inside a paragraph or a list item).
+ * A list keeps its items as plain lines, also when the editor leaves blank
+ * lines between them (CommonMark would wrap each item in a paragraph).
  */
-function inline(text: string, options: Options, key = "i"): ReactNode[] {
-  const out: ReactNode[] = [];
-  let plain = "";
-  const flush = () => {
-    if (plain) out.push(decode(plain));
-    plain = "";
+function tightLists() {
+  return (tree: Root) => {
+    const visit = (node: { type: string; children?: unknown[] }) => {
+      if (node.type === "list" || node.type === "listItem") {
+        (node as { spread?: boolean }).spread = false;
+      }
+      node.children?.forEach((child) => visit(child as typeof node));
+    };
+    visit(tree);
   };
-  const push = (node: ReactNode) => {
-    flush();
-    out.push(<Fragment key={`${key}-${out.length}`}>{node}</Fragment>);
+}
+
+/**
+ * {name} in the text becomes the placeholder's value: a marker span here,
+ * replaced by the value in `render`. Unknown names stay as written.
+ */
+function placeholders(vars: Vars) {
+  return (tree: Root) => {
+    const visit = (node: Parent) => {
+      node.children = node.children.flatMap((child) => {
+        if (child.type !== "text") {
+          if ("children" in child) visit(child as Parent);
+          return [child];
+        }
+        return split(child.value, vars);
+      });
+    };
+    visit(tree as Parent);
   };
+}
 
-  let i = 0;
-  while (i < text.length) {
-    const rest = text.slice(i);
+type Node = Root["children"][number] | { type: "text"; value: string };
+type Parent = { children: Node[] };
 
-    // `Code`, shown exactly as written (programs in the example tasks).
-    const code = rest.match(/^(`+)([\s\S]*?[^`])\1(?!`)/);
-    if (code) {
-      const content = /^ .* $/.test(code[2]) ? code[2].slice(1, -1) : code[2];
-      push(<code>{content}</code>);
-      i += code[0].length;
-      continue;
+function split(value: string, vars: Vars): Node[] {
+  const out: Node[] = [];
+  let last = 0;
+  for (const match of value.matchAll(/\{(\w+)\}/g)) {
+    if (vars[match[1]] === undefined) continue;
+    if (match.index > last) {
+      out.push({ type: "text", value: value.slice(last, match.index) });
     }
-
-    // A placeholder, also when the editor escaped its braces: \{name\}.
-    const variable = rest.match(/^\\?\{(\w+)\\?\}/);
-    if (variable) {
-      const value = options.vars?.[variable[1]];
-      if (value !== undefined) push(value);
-      else plain += `{${variable[1]}}`;
-      i += variable[0].length;
-      continue;
-    }
-
-    // A line break. The editor saves Shift+Enter as a plain new line, so every
-    // new line inside a paragraph is kept, as the editor shows it.
-    const lineBreak = rest.match(/^( *|\\)\n[ \t]*/);
-    if (lineBreak) {
-      push(<br />);
-      i += lineBreak[0].length;
-      continue;
-    }
-
-    // An escaped character is shown as it is.
-    if (rest[0] === "\\" && /^[\\`*_{}[\]()#+\-.!|<>~"']/.test(rest[1] ?? "")) {
-      plain += rest[1];
-      i += 2;
-      continue;
-    }
-
-    const both = rest.match(/^(\*\*\*|___)(?=\S)([\s\S]*?\S)\1/);
-    if (both) {
-      push(
-        <strong>
-          <em>{inline(both[2], options, `${key}-b${i}`)}</em>
-        </strong>,
-      );
-      i += both[0].length;
-      continue;
-    }
-
-    const strong = rest.match(/^(\*\*|__)(?=\S)([\s\S]*?\S)\1/);
-    if (strong) {
-      push(<strong>{inline(strong[2], options, `${key}-s${i}`)}</strong>);
-      i += strong[0].length;
-      continue;
-    }
-
-    const em = rest.match(/^([*_])(?=\S)([\s\S]*?\S)\1(?![*_])/);
-    if (em && (em[1] === "*" || !/\w/.test(text[i - 1] ?? ""))) {
-      push(<em>{inline(em[2], options, `${key}-e${i}`)}</em>);
-      i += em[0].length;
-      continue;
-    }
-
-    // The address may hold one level of brackets, as Wikipedia links do.
-    const link = rest.match(/^\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/);
-    if (link) {
-      const href = safeHref(link[2]);
-      const label = inline(link[1], options, `${key}-l${i}`);
-      if (!href) push(label);
-      else if (href.internal)
-        push(
-          <Link href={href.url as Route} className={options.linkClassName}>
-            {label}
-          </Link>,
-        );
-      else
-        push(
-          <a href={href.url} className={options.linkClassName}>
-            {label}
-          </a>,
-        );
-      i += link[0].length;
-      continue;
-    }
-
-    plain += rest[0];
-    i += 1;
+    out.push({
+      type: "text",
+      value: "",
+      data: { hName: "span", hProperties: { dataVar: match[1] } },
+    } as Node);
+    last = match.index + match[0].length;
   }
-  flush();
+  if (last < value.length) out.push({ type: "text", value: value.slice(last) });
   return out;
 }

@@ -3,8 +3,10 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { registration, type RegistrationStatus } from "@/config/registration";
-import general from "@/content/cms/general.json";
+import type {
+  Registration,
+  RegistrationStatus,
+} from "@/lib/registration-status";
 
 import { useRegistrationStatus } from "./use-registration-status";
 
@@ -13,27 +15,37 @@ import { useRegistrationStatus } from "./use-registration-status";
  * link is set, to the registration form while registration is open, otherwise
  * to Бүртгэл. It follows today's date in the browser.
  */
-export function MainAction({ built }: { built: RegistrationStatus }) {
-  const status = useRegistrationStatus(built);
+export function MainAction({
+  registration,
+  built,
+  labels,
+}: {
+  registration: Registration;
+  /** The status when the page was built. */
+  built: RegistrationStatus;
+  /** The button words (general.json `buttons`). */
+  labels: { register: string; contest: string };
+}) {
+  const status = useRegistrationStatus(registration, built);
   const accent = buttonVariants({ variant: "accent" });
 
   if (status === "contest" && registration.contestUrl) {
     return (
       <a href={registration.contestUrl} className={accent}>
-        {general.buttons.contest}
+        {labels.contest}
       </a>
     );
   }
   if (status === "open" && registration.url) {
     return (
       <a href={registration.url} className={accent}>
-        {general.buttons.register}
+        {labels.register}
       </a>
     );
   }
   return (
     <Link href="/register" className={accent}>
-      {general.buttons.register}
+      {labels.register}
     </Link>
   );
 }

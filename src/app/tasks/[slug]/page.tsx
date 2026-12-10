@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { TaskView } from "@/components/tasks/task-view";
-import page from "@/content/cms/task-page.json";
+import { taskPage as page } from "@/content";
 import { getGroup, gradeLabel } from "@/content/groups";
 import { getTask, tasks } from "@/content/tasks";
 import { fill } from "@/lib/rich-text";

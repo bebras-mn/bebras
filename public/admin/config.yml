@@ -625,10 +625,39 @@ collections:
           - *title
           - *lead
           - *description
+          - name: details
+            label: Холбоо барих мэдээлэл
+            widget: object
+            fields:
+              - name: organizer
+                label: Зохион байгуулагч
+                widget: string
+              - name: person
+                label: Холбоо барих хүн
+                widget: string
+                required: false
+                hint: "Хоосон бол сайтад харагдахгүй."
+              - name: phone
+                label: Утас
+                widget: string
+                required: false
+                hint: "Хоосон бол сайтад харагдахгүй."
+              - name: email
+                label: И-мэйл
+                widget: string
+                required: false
+                hint: "Хоосон бол сайтад харагдахгүй."
+                pattern:
+                  - '^[^\s@]+@[^\s@]+\.[^\s@]+$'
+                  - "И-мэйл хаяг буруу байна. Жишээ: info@soril.mn"
+              - name: address
+                label: Хаяг
+                widget: text
+                required: false
+                hint: "Хоосон бол сайтад харагдахгүй."
           - name: labels
             label: Талбаруудын нэр
             widget: object
-            hint: "Утас, и-мэйл, хаягийг «Сайтын мэдээлэл → Холбоо барих» дотроос засна."
             fields:
               - { name: organizer, label: Зохион байгуулагч, widget: string }
               - { name: person, label: Холбоо барих хүн, widget: string }
@@ -638,7 +667,7 @@ collections:
           - name: noDetails
             label: Холбоо барих мэдээлэл байхгүй үеийн текст
             widget: markdown
-            hint: "«Сайтын мэдээлэл → Холбоо барих» дотор утас, и-мэйл, хаяг гурвуулаа хоосон үед л гарна."
+            hint: "Дээрх утас, и-мэйл, хаяг гурвуулаа хоосон үед л гарна."
             buttons: *md_buttons
             editor_components: []
 
@@ -848,7 +877,7 @@ collections:
                   name: text,
                   label: Хүснэгт,
                   widget: text,
-                  hint: "Мөр бүрт нэг мөр, нүднүүдийн хооронд | тэмдэг. Эхний мөр нь гарчиг. Жишээ: | Минут | Угаах |",
+                  hint: "Markdown хүснэгт: эхний мөр нь гарчиг, дараагийн мөр нь | --- | --- |, дараа нь мөр бүрт нэг мөр. Нүднүүдийн хооронд | тэмдэг.",
                 }
               - {
                   name: circles,
@@ -1089,38 +1118,6 @@ collections:
             label: 5–12 дугаар анги
             widget: object
             fields: *contest_rules
-
-      - name: contact
-        label: Холбоо барих
-        file: src/content/cms/contact.json
-        preview_path: /contact
-        fields:
-          - name: organizerMn
-            label: Зохион байгуулагч
-            widget: string
-          - name: person
-            label: Холбоо барих хүн
-            widget: string
-            required: false
-            hint: "Хоосон бол сайтад харагдахгүй."
-          - name: phone
-            label: Утас
-            widget: string
-            required: false
-            hint: "Хоосон бол сайтад харагдахгүй."
-          - name: email
-            label: И-мэйл
-            widget: string
-            required: false
-            hint: "Хоосон бол сайтад харагдахгүй."
-            pattern:
-              - '^[^\s@]+@[^\s@]+\.[^\s@]+$'
-              - "И-мэйл хаяг буруу байна. Жишээ: info@soril.mn"
-          - name: address
-            label: Хаяг
-            widget: text
-            required: false
-            hint: "Хоосон бол сайтад харагдахгүй."
 
       - name: approvals
         label: Батлагдсан дүрэм

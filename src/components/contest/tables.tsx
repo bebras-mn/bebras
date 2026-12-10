@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 
 import { contestRules, points, taskCount } from "@/config/contest";
-import format from "@/content/cms/pages/contest-format.json";
-import scoring from "@/content/cms/pages/contest-scoring.json";
+import { pages } from "@/content";
 import { ageGroups } from "@/content/groups";
 import { difficultyLabel } from "@/content/tasks";
 import { cn } from "@/lib/utils";
+
+const format = pages["contest-format"];
+const scoring = pages["contest-scoring"];
 
 /**
  * The tables of WP2.4: a header row in #E2E8F1, numbers in the middle of their

@@ -5,10 +5,11 @@ import { SectionPage } from "@/components/section/section-page";
 import type { Picture } from "@/components/ui/figure";
 import { Illustrated, illustrations } from "@/components/ui/illustrated";
 import { rules } from "@/config/rules";
-import general from "@/content/cms/general.json";
-import page from "@/content/cms/pages/about.json";
+import { general, pages } from "@/content";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const page = pages.about;
 
 export const metadata: Metadata = {
   title: page.title,

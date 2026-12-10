@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SectionPage } from "@/components/section/section-page";
 import { TaskChip } from "@/components/tasks/task-chip";
 import { countAndTime } from "@/config/contest";
-import page from "@/content/cms/pages/contest.json";
+import { pages } from "@/content";
 import {
   ageGroups,
   anchor,
@@ -15,6 +15,8 @@ import { tasks } from "@/content/tasks";
 import { vars } from "@/content/vars";
 import { RichInline } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
+
+const page = pages.contest;
 
 export const metadata: Metadata = {
   title: page.title,

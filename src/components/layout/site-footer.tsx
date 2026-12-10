@@ -3,8 +3,7 @@ import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import { attribution } from "@/content/attribution";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 import { vars } from "@/content/vars";
 import { RichInline } from "@/lib/rich-text";
 
@@ -36,7 +35,7 @@ export function SiteFooter() {
           <p>
             {footer.international}{" "}
             <a
-              href={attribution.site}
+              href={siteConfig.bebrasOrg}
               className="font-bold text-paper underline decoration-gold decoration-2 underline-offset-4"
             >
               bebras.org

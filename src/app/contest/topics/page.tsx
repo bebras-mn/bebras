@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { SectionPage } from "@/components/section/section-page";
 import { TaskChip } from "@/components/tasks/task-chip";
-import page from "@/content/cms/pages/contest-topics.json";
+import { pages } from "@/content";
 import {
   getTask,
   tasks,
@@ -12,6 +12,8 @@ import {
 } from "@/content/tasks";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const page = pages["contest-topics"];
 
 export const metadata: Metadata = {
   title: page.title,

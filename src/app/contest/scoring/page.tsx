@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { ScoreTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
 import { points, younger } from "@/config/contest";
-import page from "@/content/cms/pages/contest-scoring.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { RichInline } from "@/lib/rich-text";
+
+const page = pages["contest-scoring"];
 
 export const metadata: Metadata = {
   title: page.title,

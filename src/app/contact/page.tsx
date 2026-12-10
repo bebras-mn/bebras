@@ -2,22 +2,20 @@ import type { Metadata } from "next";
 
 import { PageBand } from "@/components/section/page-band";
 import { Container } from "@/components/ui/container";
-import { contact } from "@/config/contact";
-import page from "@/content/cms/pages/contact.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { RichInline } from "@/lib/rich-text";
+
+const page = pages.contact;
 
 export const metadata: Metadata = {
   title: page.title,
   description: page.description,
 };
 
-/**
- * Text: src/content/cms/pages/contact.json; the details themselves:
- * src/content/cms/contact.json (both edited at /admin).
- */
+/** Text and details: src/content/cms/pages/contact.json (edited at /admin). */
 export default function ContactPage() {
-  const { labels } = page;
+  const { labels, details: contact } = page;
   const hasDetails = Boolean(contact.email || contact.phone || contact.address);
 
   return (
@@ -28,7 +26,7 @@ export default function ContactPage() {
       />
       <Container className="pt-10">
         <dl className="max-w-[36rem] space-y-4">
-          <Item label={labels.organizer}>{contact.organizerMn}</Item>
+          <Item label={labels.organizer}>{contact.organizer}</Item>
           {contact.person && (
             <Item label={labels.person}>{contact.person}</Item>
           )}

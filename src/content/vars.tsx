@@ -1,7 +1,7 @@
-import { contact } from "@/config/contact";
 import { older, points, taskCount, younger } from "@/config/contest";
 import { registration, schedule } from "@/config/registration";
 import { siteConfig } from "@/config/site";
+import { pages } from "@/content";
 import type { Vars } from "@/lib/rich-text";
 
 /*
@@ -37,7 +37,7 @@ function registrationSite() {
 /** Placeholders whose value is plain text, for titles and descriptions. */
 export const textVars = {
   tagline: siteConfig.tagline,
-  organizer: contact.organizerMn,
+  organizer: pages.contact.details.organizer,
   scheduleSentence: schedule.sentence,
   registrationDates: schedule.registration,
   contestDates: schedule.contest,

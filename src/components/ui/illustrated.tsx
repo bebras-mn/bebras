@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import type { Picture } from "@/components/ui/figure";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 import { cn } from "@/lib/utils";
 
 /**

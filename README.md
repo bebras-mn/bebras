@@ -29,7 +29,8 @@ the optional settings.
 | `npm run dev`      | Start the dev server                             |
 | `npm run build`    | Static export: the whole site as files in `out/` |
 | `npm run start`    | Serve `out/` locally the way Cloudflare does     |
-| `npm run check`    | Lint, typecheck and format check                 |
+| `npm run check`    | Lint, typecheck, tests and format check          |
+| `npm test`         | Run the tests (Vitest)                           |
 | `npm run format`   | Format everything with Prettier                  |
 | `npm run lint:fix` | Fix what ESLint can fix                          |
 
@@ -56,9 +57,10 @@ The text and numbers live in `src/content/cms/`, which the organiser edits at
 | Example tasks (text, pictures, answers)           | `src/content/cms/tasks/<slug>.json` (`/admin`)   |
 | Registration and contest dates, their links       | `src/content/cms/registration.json` (`/admin`)   |
 | Number of tasks, contest time, starting score     | `src/content/cms/contest.json` (`/admin`)        |
-| Organiser, phone, e-mail on the contact page      | `src/content/cms/contact.json` (`/admin`)        |
+| Organiser, phone, e-mail on the contact page      | `src/content/cms/pages/contact.json` (`/admin`)  |
 | Content that waits for the organiser's approval   | `src/content/cms/approvals.json` (`/admin`)      |
 | Fields, labels and hints of the `/admin` editor   | `public/admin/config.yml`                        |
+| What each content file must contain               | `src/content/schema.ts`                          |
 | Placeholders such as `{contestDates}` in the text | `src/content/vars.tsx`                           |
 | Points for right and wrong answers                | `src/config/contest.ts`                          |
 | Page layout                                       | `src/app/<route>/page.tsx`                       |
@@ -73,21 +75,40 @@ src/
 ├── app/            One folder per route; layout.tsx is the shell of every page
 ├── components/     UI pieces, grouped by where they are used
 │   └── ui/         Shared primitives (button, container, grade chip, …)
-├── config/         Dates, contest numbers, contact, site settings (read from cms/)
-├── content/        Sections, categories, task loader, placeholders
+├── config/         Dates, contest numbers, site settings, built from content/
+├── content/        The site's text: schema.ts (the shape of every file),
+│   │               index.ts (checks and exports it), sections, categories,
+│   │               placeholders; tasks/ reads the example tasks
 │   └── cms/        The JSON files the /admin editor changes; pages/ per page,
 │                   tasks/ per example task
-└── lib/            Small helpers (Markdown renderer, Mongolian ordinals, …)
+└── lib/            Helpers: Markdown (react-markdown), picture sizes
+                    (image-size), registration status, Mongolian ordinals
 ```
 
-Text in the JSON files is Markdown (paragraphs, `##` headings, lists,
-`**bold**`, `[links](/path)`), drawn by `src/lib/rich-text.tsx`. A word in
-braces such as `{contestDates}` is filled from the site's data
-(`src/content/vars.tsx`), so a date or a number is still written in one place.
-When you add a field to a JSON file, add it to `public/admin/config.yml` too.
+**How content reaches a page.** Every file in `src/content/cms/` is checked
+against its Zod schema in `src/content/schema.ts` when the site is built; a
+file that does not fit stops the build with its name and the field. Pages and
+components import the checked, typed result from `@/content` (the task
+loader is `@/content/tasks`), never the JSON files. Both modules are
+server-only: a component that runs in the browser (the menu, the registration
+buttons) gets its words as props from the page. The one exception is the error
+pages, which Next.js renders without props, so they read `general.json`
+directly.
+
+**Adding a field.** Add it to the JSON file, to `public/admin/config.yml` (the
+editor's form) and to `src/content/schema.ts`. `npm test` fails until all
+three list the same fields, so an edit can never be silently dropped.
+
+Text in the JSON files is Markdown (CommonMark: paragraphs, `##` headings,
+lists, `**bold**`, `[links](/path)`), drawn by `src/lib/rich-text.tsx` with
+react-markdown; a new line inside a paragraph is kept, as the editor shows it.
+Task tables are standard Markdown tables. A word in braces such as
+`{contestDates}` is filled from the site's data (`src/content/vars.tsx`), so a
+date or a number is still written in one place.
 
 The registration dates are numbers in `src/content/cms/registration.json`;
-every page builds its dates from them (`src/config/registration.ts`). The «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
+every page builds its dates from them (`src/config/registration.ts`). The
+«Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
 (enter the contest) buttons switch on and off by themselves on those dates, in
 the visitor's browser, so no rebuild is needed when a date passes.
 
@@ -109,7 +130,8 @@ the visitor's browser, so no rebuild is needed when a date passes.
   every task picture, touch targets at least 44 px on phones.
 - **Credit Bebras.** Tasks and pictures are translated from
   [bebras.org](https://www.bebras.org/task-examples) under CC BY-SA 4.0; keep
-  the credit and licence (`src/content/attribution.ts`).
+  the credit and licence (`footer.license` in `general.json`, `source` in
+  `task-page.json`).
 
 Codes in comments such as BR03, WP2.1 or MN-12 refer to the organiser's
 planning documents, which are not part of this repository.
@@ -177,9 +199,10 @@ from numbers by Mongolian grammar (dates such as «2026 оны 12 дугаар �
 3», «5–6 дугаар анги», «15 бодлого • 40 минут»). A task picture uploaded in the
 editor must be PNG or JPG; the build reads its size from the file.
 
-The CMS checks each field (numbers, ranges, required). The build also checks
-the dates (`src/config/registration.ts`); if they are out of order it stops,
-and the live site keeps the last good version. Every save is a commit, so any
+The CMS checks each field (numbers, ranges, required). The build checks every
+file again against `src/content/schema.ts` (including that the dates are in
+order); if something is wrong it stops, and the live site keeps the last good
+version. Every save is a commit, so any
 change can be undone from the repository's history.
 
 To have changes reviewed before they go live, add `publish_mode:

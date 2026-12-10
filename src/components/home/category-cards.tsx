@@ -2,7 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { countAndTime } from "@/config/contest";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 import {
   type AgeGroup,
   ageGroups,

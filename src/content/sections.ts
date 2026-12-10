@@ -1,6 +1,6 @@
 import type { Route } from "next";
 
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 
 const { menu, tabs } = general;
 

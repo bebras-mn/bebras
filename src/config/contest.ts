@@ -1,7 +1,6 @@
-import data from "@/content/cms/contest.json";
+import { contest } from "@/content";
 import type { AgeGroup } from "@/content/groups";
-import type { Difficulty } from "@/content/tasks/types";
-import { optionalNumber, requiredNumber } from "@/lib/cms";
+import type { Difficulty } from "@/content/schema";
 
 /**
  * The contest's numbers in one place (WP2.4 T08): the category cards, the
@@ -21,35 +20,17 @@ export const points: Record<Difficulty, { right: number; wrong: number }> = {
   hard: { right: 12, wrong: 4 },
 };
 
-export type ContestRules = {
-  /** Tasks of each difficulty: easy, medium and hard alike. */
-  perLevel: number;
-  /** Contest time in minutes, once approved. */
-  minutes?: number;
-  /** Starting score, once approved. */
-  startScore?: number;
-};
-
-function readRules(
-  rules: { perLevel: unknown; minutes: unknown; startScore: unknown },
-  name: string,
-): ContestRules {
-  return {
-    perLevel: requiredNumber(rules.perLevel, `${name}.perLevel`),
-    minutes: optionalNumber(rules.minutes),
-    startScore: optionalNumber(rules.startScore),
-  };
-}
+export type ContestRules = typeof contest.younger;
 
 /** Grades 1–4. */
-export const younger = readRules(data.younger, "younger");
+export const younger = contest.younger;
 
 /**
  * Grades 5–12. Not approved yet (WP2.4 section 05): the time (the format table
  * proposes 50 minutes) and the starting score (proposed 54; lowest 0, highest
  * 216).
  */
-export const older = readRules(data.older, "older");
+export const older = contest.older;
 
 export function contestRules(group: AgeGroup): ContestRules {
   return group.to <= 4 ? younger : older;

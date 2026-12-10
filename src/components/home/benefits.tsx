@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 
 import { Container } from "@/components/ui/container";
-import home from "@/content/cms/pages/home.json";
+import { pages } from "@/content";
+import type { BenefitIcon } from "@/content/schema";
 
-const { benefits } = home;
+const { benefits } = pages.home;
 
 /**
  * Small line icons for the benefits (WP2.1 §5). The names, their order and
  * which icon each one gets are in src/content/cms/pages/home.json, edited at
  * /admin; the keys here are the choices the editor offers.
  */
-const icons: Record<string, ReactNode> = {
+const icons: Record<BenefitIcon, ReactNode> = {
   // A decision: one question, two ways on.
   logic: (
     <>
@@ -86,7 +87,7 @@ export function Benefits() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                {icons[b.icon] ?? icons.logic}
+                {icons[b.icon]}
               </svg>
               <span className="font-display text-lg font-semibold text-sky">
                 {b.name}

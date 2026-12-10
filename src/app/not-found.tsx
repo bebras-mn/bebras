@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 
 const page = general.notFound;
 

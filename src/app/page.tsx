@@ -11,13 +11,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GradeChip } from "@/components/ui/grade-chip";
 import { illustrations } from "@/components/ui/illustrated";
-import { registrationStatus } from "@/config/registration";
+import { registration, registrationStatus } from "@/config/registration";
 import { siteConfig } from "@/config/site";
-import home from "@/content/cms/pages/home.json";
+import { general, pages } from "@/content";
 import { ageGroups } from "@/content/groups";
 import { homeTask } from "@/content/tasks";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const home = pages.home;
 
 export default function HomePage() {
   return (
@@ -133,7 +135,11 @@ function Hero() {
             <RichInline text={home.hero.text} vars={vars} />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <MainAction built={registrationStatus()} />
+            <MainAction
+              registration={registration}
+              built={registrationStatus()}
+              labels={general.buttons}
+            />
             <Link href="/tasks" className={buttonVariants()}>
               {home.hero.tasksButton}
             </Link>

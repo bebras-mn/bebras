@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/config/site";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 import { fill } from "@/lib/rich-text";
 
 import {
@@ -19,6 +19,13 @@ import {
  * them on a brand-blue bar (BR03: the main menu is in the primary blue).
  */
 export function SiteHeader() {
+  const menu = {
+    nav: siteConfig.nav,
+    labels: {
+      mainMenu: general.labels.mainMenu,
+      menuButton: general.labels.menuButton,
+    },
+  };
   return (
     <header className="relative z-30 border-b border-line bg-paper lg:border-b-0">
       <Container className="flex min-h-[4.75rem] items-center justify-between gap-x-6 py-2">
@@ -40,15 +47,15 @@ export function SiteHeader() {
         </Link>
 
         {/* usePathname can suspend on pages with unknown params. */}
-        <Suspense fallback={<PhoneNavFallback />}>
-          <PhoneNav />
+        <Suspense fallback={<PhoneNavFallback {...menu} />}>
+          <PhoneNav {...menu} />
         </Suspense>
       </Container>
 
       <div className="hidden bg-sky lg:block">
         <Container>
-          <Suspense fallback={<DesktopNavFallback />}>
-            <DesktopNav />
+          <Suspense fallback={<DesktopNavFallback {...menu} />}>
+            <DesktopNav {...menu} />
           </Suspense>
         </Container>
       </div>

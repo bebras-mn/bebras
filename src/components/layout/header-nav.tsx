@@ -1,13 +1,19 @@
 "use client";
 
-import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { siteConfig } from "@/config/site";
-import general from "@/content/cms/general.json";
+import type { NavItem } from "@/config/site";
 import { cn } from "@/lib/utils";
+
+/** The menu's links and words, handed over by SiteHeader. */
+export type MenuProps = {
+  nav: NavItem[];
+  labels: { mainMenu: string; menuButton: string };
+};
+
+type Props = MenuProps & { pathname: string | null };
 
 function isActive(href: string, pathname: string | null) {
   if (!pathname) return false;
@@ -16,16 +22,16 @@ function isActive(href: string, pathname: string | null) {
 }
 
 /** Main menu on laptops and desktops: white words on the brand-blue bar. */
-function DesktopMenu({ pathname }: { pathname: string | null }) {
+function DesktopMenu({ nav, labels, pathname }: Props) {
   return (
-    <nav aria-label={general.labels.mainMenu}>
+    <nav aria-label={labels.mainMenu}>
       <ul className="flex items-center gap-0.5 xl:gap-1">
-        {siteConfig.nav.map((item) => {
+        {nav.map((item) => {
           const active = isActive(item.href, pathname);
           return (
             <li key={item.href}>
               <Link
-                href={item.href as Route}
+                href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex min-h-12 items-center rounded-lg px-2.5 font-display text-base font-medium whitespace-nowrap text-paper transition-colors focus-visible:outline-gold xl:px-3 xl:text-[1.0625rem]",
@@ -47,7 +53,7 @@ function DesktopMenu({ pathname }: { pathname: string | null }) {
  * Main menu on phones and tablets: a native <details> disclosure, so it opens
  * even before JavaScript has loaded.
  */
-function PhoneMenu({ pathname }: { pathname: string | null }) {
+function PhoneMenu({ nav, labels, pathname }: Props) {
   const menu = useRef<HTMLDetailsElement>(null);
 
   // Close the menu after navigating to another page.
@@ -56,7 +62,7 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
   }, [pathname]);
 
   return (
-    <nav aria-label={general.labels.mainMenu} className="lg:hidden">
+    <nav aria-label={labels.mainMenu} className="lg:hidden">
       <details ref={menu} className="group">
         <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-xl px-3 font-display font-medium text-sky ring-2 ring-sky ring-inset hover:bg-sky-soft [&::-webkit-details-marker]:hidden">
           <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none">
@@ -75,15 +81,15 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
               strokeLinecap="round"
             />
           </svg>
-          {general.labels.menuButton}
+          {labels.menuButton}
         </summary>
         <ul className="absolute inset-x-0 top-full border-y border-line bg-paper px-5 py-2 shadow-[0_12px_24px_-16px_rgba(18,59,112,0.35)] sm:px-8">
-          {siteConfig.nav.map((item) => {
+          {nav.map((item) => {
             const active = isActive(item.href, pathname);
             return (
               <li key={item.href}>
                 <Link
-                  href={item.href as Route}
+                  href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-12 items-center rounded-xl border-l-4 px-4 font-display text-lg font-medium",
@@ -103,19 +109,19 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
   );
 }
 
-export function DesktopNav() {
-  return <DesktopMenu pathname={usePathname()} />;
+export function DesktopNav(props: MenuProps) {
+  return <DesktopMenu {...props} pathname={usePathname()} />;
 }
 
-export function PhoneNav() {
-  return <PhoneMenu pathname={usePathname()} />;
+export function PhoneNav(props: MenuProps) {
+  return <PhoneMenu {...props} pathname={usePathname()} />;
 }
 
 /** Shown while the pathname is unknown: the same menu, no active item. */
-export function DesktopNavFallback() {
-  return <DesktopMenu pathname={null} />;
+export function DesktopNavFallback(props: MenuProps) {
+  return <DesktopMenu {...props} pathname={null} />;
 }
 
-export function PhoneNavFallback() {
-  return <PhoneMenu pathname={null} />;
+export function PhoneNavFallback(props: MenuProps) {
+  return <PhoneMenu {...props} pathname={null} />;
 }

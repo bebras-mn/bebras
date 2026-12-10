@@ -5,7 +5,7 @@ import Script from "next/script";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteConfig } from "@/config/site";
-import general from "@/content/cms/general.json";
+import { general } from "@/content";
 
 import "./globals.css";
 

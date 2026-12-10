@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  type Registration,
   registrationStatus,
   type RegistrationStatus,
-} from "@/config/registration";
+} from "@/lib/registration-status";
 
 /** Check the date every minute, and when the tab comes back into view. */
 function subscribe(onChange: () => void) {
@@ -23,10 +24,13 @@ function subscribe(onChange: () => void) {
  * then switches to today's status if a date has passed since the build. So
  * the buttons and headings change over on the right day with no rebuild.
  */
-export function useRegistrationStatus(built: RegistrationStatus) {
+export function useRegistrationStatus(
+  registration: Registration,
+  built: RegistrationStatus,
+) {
   return useSyncExternalStore(
     subscribe,
-    () => registrationStatus(),
+    () => registrationStatus(registration),
     () => built,
   );
 }

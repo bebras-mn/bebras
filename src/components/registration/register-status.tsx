@@ -1,22 +1,26 @@
 "use client";
 
 import { buttonVariants } from "@/components/ui/button";
-import {
-  registration,
-  schedule,
-  type RegistrationStatus,
-} from "@/config/registration";
-import general from "@/content/cms/general.json";
-import page from "@/content/cms/pages/register.json";
-import { fill } from "@/lib/rich-text";
+import type {
+  Registration,
+  RegistrationStatus,
+} from "@/lib/registration-status";
 import { cn } from "@/lib/utils";
 
 import { useRegistrationStatus } from "./use-registration-status";
 
-/** Text: src/content/cms/pages/register.json (edited at /admin). */
-const statusTitle: Record<RegistrationStatus, string> = {
-  ...page.status,
-  before: fill(page.status.before, { registrationOpens: schedule.opens }),
+/** The words, from src/content/cms/pages/register.json and general.json. */
+export type RegisterStatusText = {
+  /** The heading for each part of the schedule, placeholders filled. */
+  status: Record<RegistrationStatus, string>;
+  noLink: string;
+  registrationTile: string;
+  contestTile: string;
+  buttons: { register: string; contest: string };
+  /** «2026 оны 12 дугаар сарын», «3–11» and «19–20». */
+  month: string;
+  registrationDays: string;
+  contestDays: string;
 };
 
 /**
@@ -24,20 +28,29 @@ const statusTitle: Record<RegistrationStatus, string> = {
  * follows today's date in the browser, so it changes over on its own when a
  * date passes.
  */
-export function RegisterStatus({ built }: { built: RegistrationStatus }) {
-  const status = useRegistrationStatus(built);
+export function RegisterStatus({
+  registration,
+  built,
+  text,
+}: {
+  registration: Registration;
+  /** The status when the page was built. */
+  built: RegistrationStatus;
+  text: RegisterStatusText;
+}) {
+  const status = useRegistrationStatus(registration, built);
 
   return (
     <>
       <h2 id="status" className="text-[1.5rem] font-semibold">
-        {statusTitle[status]}
+        {text.status[status]}
       </h2>
       {status === "contest" && registration.contestUrl && (
         <a
           href={registration.contestUrl}
           className={buttonVariants({ variant: "accent", className: "mt-4" })}
         >
-          {general.buttons.contest}
+          {text.buttons.contest}
         </a>
       )}
       {status === "open" &&
@@ -46,23 +59,25 @@ export function RegisterStatus({ built }: { built: RegistrationStatus }) {
             href={registration.url}
             className={buttonVariants({ variant: "accent", className: "mt-4" })}
           >
-            {general.buttons.register}
+            {text.buttons.register}
           </a>
         ) : (
           // No confirmed link yet (MN-12): say so rather than show a dead button.
-          <p className="mt-2 max-w-[56ch]">{page.noLink}</p>
+          <p className="mt-2 max-w-[56ch]">{text.noLink}</p>
         ))}
 
       {/* The phase we are in gets the orange edge; the heading says it in words. */}
       <ol className="mt-5 grid gap-3 sm:grid-cols-2">
         <DateTile
-          label={page.registrationTile}
-          days={schedule.registrationDays}
+          label={text.registrationTile}
+          month={text.month}
+          days={text.registrationDays}
           now={status === "open"}
         />
         <DateTile
-          label={page.contestTile}
-          days={schedule.contestDays}
+          label={text.contestTile}
+          month={text.month}
+          days={text.contestDays}
           now={status === "contest"}
         />
       </ol>
@@ -72,10 +87,12 @@ export function RegisterStatus({ built }: { built: RegistrationStatus }) {
 
 function DateTile({
   label,
+  month,
   days,
   now,
 }: {
   label: string;
+  month: string;
   days: string;
   now: boolean;
 }) {
@@ -87,9 +104,7 @@ function DateTile({
       )}
     >
       <p className="font-display text-lg font-semibold text-ink">{label}</p>
-      <p className="mt-2 font-display text-base text-ink-soft">
-        {schedule.month}
-      </p>
+      <p className="mt-2 font-display text-base text-ink-soft">{month}</p>
       <p className="font-display text-[2.5rem] leading-none font-bold text-sky tabular-nums">
         {days}
       </p>

@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment } from "react";
 
-import general from "@/content/cms/general.json";
-import home from "@/content/cms/pages/home.json";
+import { general, pages } from "@/content";
 import { ageGroups, gradeLabel } from "@/content/groups";
 import { homeTask } from "@/content/tasks";
 import { fill } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
+
+const home = pages.home;
 
 /*
  * The home-page scene: the Mongolian Bebras beaver in front of a gold sun

@@ -7,11 +7,13 @@ import { ScoreTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
 import { buttonVariants } from "@/components/ui/button";
 import { contestRules, countAndTime } from "@/config/contest";
-import instructions from "@/content/cms/pages/contest-instructions.json";
+import { pages } from "@/content";
 import { type AgeGroup, ageGroups, anchor, gradeLabel } from "@/content/groups";
 import { vars } from "@/content/vars";
 import { fill, RichInline } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
+
+const instructions = pages["contest-instructions"];
 
 /**
  * The text of every grade's page, with the six steps of WP2.4 WEB-IN03:

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { CategoryCards } from "@/components/home/category-cards";
 import { SectionPage } from "@/components/section/section-page";
 import { TaskList } from "@/components/tasks/task-list";
-import page from "@/content/cms/pages/tasks.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { RichInline } from "@/lib/rich-text";
+
+const page = pages.tasks;
 
 export const metadata: Metadata = {
   title: page.title,

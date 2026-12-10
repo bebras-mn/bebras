@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { FormatTable } from "@/components/contest/tables";
 import { SectionPage } from "@/components/section/section-page";
-import page from "@/content/cms/pages/contest-format.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const page = pages["contest-format"];
 
 export const metadata: Metadata = {
   title: page.title,

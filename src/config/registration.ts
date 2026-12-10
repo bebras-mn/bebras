@@ -1,74 +1,43 @@
-import data from "@/content/cms/registration.json";
-import { optionalText, requiredNumber } from "@/lib/cms";
+import { registration as data } from "@/content";
 import { ordinal } from "@/lib/mn";
+import {
+  type Registration,
+  registrationStatus as statusOn,
+} from "@/lib/registration-status";
+
+export type { RegistrationStatus } from "@/lib/registration-status";
 
 /*
  * The links and dates are in src/content/cms/registration.json, which the
- * organiser edits at /admin. An empty link means there is none yet: the site
- * then shows the waiting text and no button, so nothing is broken.
+ * organiser edits at /admin; src/content/schema.ts checks that the days are in
+ * order. An empty link means there is none yet: the site then shows the
+ * waiting text and no button, so nothing is broken.
  */
-
-/** A pasted link without "https://" still works; "" means no link. */
-function externalLink(link: unknown) {
-  const url = optionalText(link);
-  if (!url) return undefined;
-  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
-}
 
 /**
  * The Mongolian Bebras schedule. Registration and the contest run on the
- * contest system, not on this site; the links lead there.
- *
- * Every page builds its dates from these numbers, so a change here updates the
- * whole site.
+ * contest system, not on this site; the links lead there. Every page builds
+ * its dates from these numbers, so a change here updates the whole site.
+ * Plain data, so a page can hand it to a component in the browser.
  */
-export const registration: {
+export const registration: Registration = {
   /**
    * Цахим бүртгэл (MN-12). While registration is open the home page and
    * Бүртгэл show a «Бүртгүүлэх» button that opens this link.
    */
-  url?: string;
+  url: data.registrationLink,
   /**
    * The contest system. On the contest days the home page and Бүртгэл show a
    * «Сорилгод нэвтрэх» button that opens this link.
    */
-  contestUrl?: string;
-  year: number;
-  /** All four days are in this month. */
-  month: number;
-  /** Registration, first and last day. */
-  opens: number;
-  closes: number;
-  /** The contest, first and last day. */
-  contestFrom: number;
-  contestTo: number;
-} = {
-  url: externalLink(data.registrationLink),
-  contestUrl: externalLink(data.contestLink),
-  year: requiredNumber(data.year, "year"),
-  month: requiredNumber(data.month, "month"),
-  opens: requiredNumber(data.opens, "opens"),
-  closes: requiredNumber(data.closes, "closes"),
-  contestFrom: requiredNumber(data.contestFrom, "contestFrom"),
-  contestTo: requiredNumber(data.contestTo, "contestTo"),
+  contestUrl: data.contestLink,
+  year: data.year,
+  month: data.month,
+  opens: data.opens,
+  closes: data.closes,
+  contestFrom: data.contestFrom,
+  contestTo: data.contestTo,
 };
-
-// A wrong order of days would show a broken schedule on every page, so the
-// build stops instead and the live site keeps the last good version.
-{
-  const { month, opens, closes, contestFrom, contestTo } = registration;
-  const ordered =
-    1 <= opens &&
-    opens <= closes &&
-    closes < contestFrom &&
-    contestFrom <= contestTo &&
-    contestTo <= 31;
-  if (!(month >= 1 && month <= 12) || !ordered) {
-    throw new Error(
-      "src/content/cms/registration.json: the days must go opens ≤ closes < contestFrom ≤ contestTo, within one month.",
-    );
-  }
-}
 
 const { year, month, opens, closes, contestFrom, contestTo } = registration;
 
@@ -92,21 +61,7 @@ export const schedule = {
   sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestFrom}–${contestTo}-нд сорилго зохион байгуулна.`,
 };
 
-export type RegistrationStatus =
-  "before" | "open" | "closed" | "contest" | "after";
-
 /** Which part of the schedule today falls in (Mongolian time). */
-export function registrationStatus(now = new Date()): RegistrationStatus {
-  const ulaanbaatar = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-  const today = Date.UTC(
-    ulaanbaatar.getUTCFullYear(),
-    ulaanbaatar.getUTCMonth(),
-    ulaanbaatar.getUTCDate(),
-  );
-  const day = (d: number) => Date.UTC(year, month - 1, d);
-  if (today < day(opens)) return "before";
-  if (today <= day(closes)) return "open";
-  if (today < day(contestFrom)) return "closed";
-  if (today <= day(contestTo)) return "contest";
-  return "after";
+export function registrationStatus(now = new Date()) {
+  return statusOn(registration, now);
 }

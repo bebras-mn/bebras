@@ -1,4 +1,6 @@
-import general from "@/content/cms/general.json";
+import type { Route } from "next";
+
+import { general } from "@/content";
 
 const { site, menu } = general;
 
@@ -19,6 +21,8 @@ export const siteConfig = {
   description: site.description,
   url: siteUrl(),
   locale: "mn",
+  /** The international Bebras site, linked in the footer. */
+  bebrasOrg: "https://www.bebras.org",
   nav: [
     { label: menu.home, href: "/" },
     { label: menu.about, href: "/about" },
@@ -27,10 +31,11 @@ export const siteConfig = {
     { label: menu.register, href: "/register" },
     { label: menu.faq, href: "/faq" },
     { label: menu.contact, href: "/contact" },
-  ],
+  ] satisfies NavItem[],
 } as const;
 
-export type NavItem = (typeof siteConfig.nav)[number];
+/** A main-menu link. */
+export type NavItem = { label: string; href: Route };
 
 /**
  * The site's public address, for metadata, link previews, the sitemap and

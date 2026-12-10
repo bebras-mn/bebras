@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { SectionPage } from "@/components/section/section-page";
-import page from "@/content/cms/pages/contest-awards.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const page = pages["contest-awards"];
 
 export const metadata: Metadata = {
   title: page.title,

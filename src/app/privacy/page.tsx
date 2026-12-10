@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { PageBand } from "@/components/section/page-band";
 import { Container } from "@/components/ui/container";
-import page from "@/content/cms/pages/privacy.json";
+import { pages } from "@/content";
 import { vars } from "@/content/vars";
 import { Rich, RichInline } from "@/lib/rich-text";
+
+const page = pages.privacy;
 
 export const metadata: Metadata = {
   title: page.title,
