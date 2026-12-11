@@ -3,6 +3,9 @@ out
 build
 coverage
 node_modules
+.wrangler
+playwright-report
+test-results
 package-lock.json
 next-env.d.ts
 # Written by the CMS at /admin; its JSON layout is not Prettier's.

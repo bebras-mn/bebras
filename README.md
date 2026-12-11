@@ -31,12 +31,37 @@ the optional settings.
 | `npm run start`    | Serve `out/` locally the way Cloudflare does     |
 | `npm run check`    | Lint, typecheck, tests and format check          |
 | `npm test`         | Run the tests (Vitest)                           |
+| `npm run test:e2e` | Browser tests of the built site (Playwright)     |
 | `npm run format`   | Format everything with Prettier                  |
 | `npm run lint:fix` | Fix what ESLint can fix                          |
 
+## Tests
+
+- **`npm test`** (Vitest, in `src/**/*.test.ts`): the content files, the
+  editor's forms (`public/admin/config.yml`) and `src/content/schema.ts` list
+  the same fields; Markdown and placeholders render as expected; the
+  registration status changes on the right days.
+- **`npm run test:e2e`** (Playwright, in `e2e/`): opens the built site in
+  Chromium on a laptop and a phone screen, served by Wrangler the way
+  Cloudflare serves it. Every page in the sitemap loads with one `h1` and no
+  errors or failed requests; no link or file is broken; the menu works; a task
+  checks answers and then shows its solution; the registration buttons and
+  headings change with the date. The words come from the content files, so
+  edits at `/admin` do not break the tests. Run `npx playwright install
+chromium` once before the first run.
+
+GitHub runs both on every pull request and every push to `main`, including
+saves from `/admin` (`.github/workflows/check.yml`). A failing run keeps
+its Playwright report as a download on the run's page.
+
+**Dependency updates.** Dependabot (`.github/dependabot.yml`) opens a
+pull request each Monday with the week's minor and patch updates, and one per
+major version; the checks above run on each. Merge them when they pass.
+
 ## Making a change
 
-1. Create a branch, make the change, and run `npm run check` and `npm run build`.
+1. Create a branch, make the change, and run `npm run check`, then
+   `npm run build` and `npm run test:e2e`.
 2. Open a pull request. GitHub runs the same checks on it.
 3. Once it is merged into `main`, Cloudflare builds and publishes the site
    within a few minutes.
