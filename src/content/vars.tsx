@@ -39,7 +39,7 @@ export const textVars = {
   tagline: siteConfig.tagline,
   organizer: pages.contact.details.organizer,
   scheduleSentence: schedule.sentence,
-  registrationDates: schedule.registration,
+  registrationDates: `${schedule.registration} (${schedule.closing})`,
   contestDates: schedule.contest,
   registrationOpens: schedule.opens,
   youngerTasks: taskCount(younger),
@@ -54,7 +54,11 @@ export const textVars = {
 /** All placeholders for Markdown text. */
 export const vars: Vars = {
   ...textVars,
-  registrationDates: nowrap(schedule.registration),
+  registrationDates: (
+    <>
+      {nowrap(schedule.registration)} ({schedule.closing})
+    </>
+  ),
   contestDates: nowrap(schedule.contest),
   registrationSite: registrationSite(),
 };

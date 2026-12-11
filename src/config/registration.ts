@@ -41,26 +41,32 @@ export const registration: Registration = {
   contestTo: data.contestTo,
 };
 
-const { year, month, opens, closes, contestFrom, contestTo } = registration;
+const { year, month, opens, closes, closesAt, contestFrom, contestTo } =
+  registration;
 
 /** «12 дугаар сарын» */
 const monthOf = `${ordinal(month)} сарын`;
+
+/** «14-нд 18:00 цагт хаагдана»: people would otherwise count the whole day. */
+const closing = `${closes}-нд ${closesAt} цагт хаагдана`;
 
 export const schedule = {
   /** «2026 оны 12 дугаар сарын 3» */
   opens: `${year} оны ${monthOf} ${opens}`,
   /** «2026 оны 12 дугаар сарын», to sit above the days. */
   month: `${year} оны ${monthOf}`,
-  /** «3–11» */
+  /** «2–14» */
   registrationDays: `${opens}–${closes}`,
+  /** «14-нд 18:00 цагт хаагдана» */
+  closing,
   /** «19–20» */
   contestDays: `${contestFrom}–${contestTo}`,
-  /** «2026 оны 12 дугаар сарын 3–11» */
+  /** «2026 оны 12 дугаар сарын 2–14» */
   registration: `${year} оны ${monthOf} ${opens}–${closes}`,
   /** «2026 оны 12 дугаар сарын 19–20» */
   contest: `${year} оны ${monthOf} ${contestFrom}–${contestTo}`,
-  /** «2026 оны 12 дугаар сарын 3–11-нд бүртгэж, 19–20-нд сорилго зохион байгуулна.» */
-  sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestFrom}–${contestTo}-нд сорилго зохион байгуулна.`,
+  /** «2026 оны 12 дугаар сарын 2–14-нд бүртгэж, 19–20-нд сорилго зохион байгуулна. Бүртгэл 14-нд 18:00 цагт хаагдана.» */
+  sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestFrom}–${contestTo}-нд сорилго зохион байгуулна. Бүртгэл ${closing}.`,
 };
 
 /** Which part of the schedule today falls in (Mongolian time). */

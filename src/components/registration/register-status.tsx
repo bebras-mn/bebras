@@ -17,10 +17,12 @@ export type RegisterStatusText = {
   registrationTile: string;
   contestTile: string;
   buttons: { register: string; contest: string };
-  /** «2026 оны 12 дугаар сарын», «3–11» and «19–20». */
+  /** «2026 оны 12 дугаар сарын», «2–14» and «19–20». */
   month: string;
   registrationDays: string;
   contestDays: string;
+  /** «14-нд 18:00 цагт хаагдана», under the registration days. */
+  closing: string;
 };
 
 /**
@@ -72,6 +74,7 @@ export function RegisterStatus({
           label={text.registrationTile}
           month={text.month}
           days={text.registrationDays}
+          note={text.closing}
           now={status === "open"}
         />
         <DateTile
@@ -89,11 +92,13 @@ function DateTile({
   label,
   month,
   days,
+  note,
   now,
 }: {
   label: string;
   month: string;
   days: string;
+  note?: string;
   now: boolean;
 }) {
   return (
@@ -108,6 +113,7 @@ function DateTile({
       <p className="font-display text-[2.5rem] leading-none font-bold text-sky tabular-nums">
         {days}
       </p>
+      {note && <p className="mt-2 text-ink-soft">{note}</p>}
     </li>
   );
 }

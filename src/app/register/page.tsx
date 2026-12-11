@@ -48,6 +48,7 @@ export default function RegisterPage() {
               buttons: general.buttons,
               month: schedule.month,
               registrationDays: schedule.registrationDays,
+              closing: schedule.closing,
               contestDays: schedule.contestDays,
             }}
           />
