@@ -262,7 +262,14 @@ describe("schema", () => {
   });
 
   it("adds https:// to a pasted link", () => {
-    const days = { year: 2026, month: 12, opens: 3, closes: 11 };
+    const days = {
+      year: 2026,
+      month: 12,
+      opens: 2,
+      opensAt: "09:00",
+      closes: 14,
+      closesAt: "18:00",
+    };
     const parsed = schema.registration.parse({
       ...days,
       contestFrom: 19,
@@ -274,15 +281,22 @@ describe("schema", () => {
     expect(parsed.contestLink).toBeUndefined();
   });
 
-  it("stops days out of order", () => {
-    const result = schema.registration.safeParse({
+  it("stops days and times out of order", () => {
+    const days = {
       year: 2026,
       month: 12,
-      opens: 3,
-      closes: 20,
+      opens: 2,
+      opensAt: "09:00",
+      closes: 14,
+      closesAt: "18:00",
       contestFrom: 19,
       contestTo: 20,
-    });
-    expect(result.success).toBe(false);
+    };
+    const ok = (change: object) =>
+      schema.registration.safeParse({ ...days, ...change }).success;
+    expect(ok({})).toBe(true);
+    expect(ok({ closes: 20 })).toBe(false);
+    expect(ok({ closes: 2, closesAt: "08:00" })).toBe(false);
+    expect(ok({ opensAt: "9:00" })).toBe(false);
   });
 });

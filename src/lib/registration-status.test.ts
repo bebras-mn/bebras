@@ -5,8 +5,10 @@ import { registrationStatus } from "./registration-status";
 const days = {
   year: 2026,
   month: 12,
-  opens: 3,
-  closes: 11,
+  opens: 2,
+  opensAt: "09:00",
+  closes: 14,
+  closesAt: "18:00",
   contestFrom: 19,
   contestTo: 20,
 };
@@ -17,10 +19,10 @@ const ulaanbaatar = (day: number, time: string) =>
 
 describe("registrationStatus", () => {
   it.each([
-    [2, "23:59", "before"],
-    [3, "00:00", "open"],
-    [11, "23:59", "open"],
-    [12, "00:00", "closed"],
+    [2, "08:59", "before"],
+    [2, "09:00", "open"],
+    [14, "17:59", "open"],
+    [14, "18:00", "closed"],
     [18, "23:59", "closed"],
     [19, "00:00", "contest"],
     [20, "23:59", "contest"],

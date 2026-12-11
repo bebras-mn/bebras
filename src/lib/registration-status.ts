@@ -11,6 +11,9 @@ export type ScheduleDays = {
   /** Registration, first and last day. */
   opens: number;
   closes: number;
+  /** Registration opens on its first day and closes on its last, "HH:MM". */
+  opensAt: string;
+  closesAt: string;
   /** The contest, first and last day. */
   contestFrom: number;
   contestTo: number;
@@ -19,22 +22,26 @@ export type ScheduleDays = {
 export type RegistrationStatus =
   "before" | "open" | "closed" | "contest" | "after";
 
-/** Which part of the schedule `now` falls in, in Mongolian time (UTC+8). */
+/** A day of the schedule's month at "HH:MM" in Mongolian time (UTC+8). */
+function moment(days: ScheduleDays, day: number, time = "00:00") {
+  const [hours, minutes] = time.split(":").map(Number);
+  return Date.UTC(days.year, days.month - 1, day, hours - 8, minutes);
+}
+
+/**
+ * Which part of the schedule `now` falls in. Registration runs from its
+ * opening time to its closing time; the contest days run midnight to
+ * midnight, Mongolian time.
+ */
 export function registrationStatus(
   days: ScheduleDays,
   now = new Date(),
 ): RegistrationStatus {
-  const ulaanbaatar = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-  const today = Date.UTC(
-    ulaanbaatar.getUTCFullYear(),
-    ulaanbaatar.getUTCMonth(),
-    ulaanbaatar.getUTCDate(),
-  );
-  const day = (d: number) => Date.UTC(days.year, days.month - 1, d);
-  if (today < day(days.opens)) return "before";
-  if (today <= day(days.closes)) return "open";
-  if (today < day(days.contestFrom)) return "closed";
-  if (today <= day(days.contestTo)) return "contest";
+  const time = now.getTime();
+  if (time < moment(days, days.opens, days.opensAt)) return "before";
+  if (time < moment(days, days.closes, days.closesAt)) return "open";
+  if (time < moment(days, days.contestFrom)) return "closed";
+  if (time < moment(days, days.contestTo + 1)) return "contest";
   return "after";
 }
 

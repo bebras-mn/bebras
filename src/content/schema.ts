@@ -174,6 +174,12 @@ export const general = z.object({
   ),
 });
 
+/** A time of day, "HH:MM" on the 24-hour clock. */
+const time = z
+  .string()
+  .trim()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "write the time as HH:MM, e.g. 09:00");
+
 /** Registration and contest days, all in one month (Mongolian time). */
 export const registration = z
   .object({
@@ -182,16 +188,19 @@ export const registration = z
     year: z.number().int().min(2000),
     month: z.number().int().min(1).max(12),
     opens: z.number().int().min(1).max(31),
+    opensAt: time,
     closes: z.number().int().min(1).max(31),
+    closesAt: time,
     contestFrom: z.number().int().min(1).max(31),
     contestTo: z.number().int().min(1).max(31),
   })
   .refine(
     (r) =>
-      r.opens <= r.closes &&
+      (r.opens < r.closes ||
+        (r.opens === r.closes && r.opensAt < r.closesAt)) &&
       r.closes < r.contestFrom &&
       r.contestFrom <= r.contestTo,
-    "the days must go opens ≤ closes < contestFrom ≤ contestTo",
+    "the days must go opens ≤ closes < contestFrom ≤ contestTo, and registration must close after it opens",
   );
 
 const contestRules = z.object({

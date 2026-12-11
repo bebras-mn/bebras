@@ -34,7 +34,9 @@ export const registration: Registration = {
   year: data.year,
   month: data.month,
   opens: data.opens,
+  opensAt: data.opensAt,
   closes: data.closes,
+  closesAt: data.closesAt,
   contestFrom: data.contestFrom,
   contestTo: data.contestTo,
 };

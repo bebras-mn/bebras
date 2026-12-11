@@ -3,8 +3,10 @@
   "contestLink": "https://burtgel.minj.mn/",
   "year": 2026,
   "month": 12,
-  "opens": 3,
-  "closes": 11,
+  "opens": 2,
+  "opensAt": "09:00",
+  "closes": 14,
+  "closesAt": "18:00",
   "contestFrom": 19,
   "contestTo": 20
 }

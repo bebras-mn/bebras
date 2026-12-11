@@ -1063,12 +1063,26 @@ collections:
             value_type: int
             min: 1
             max: 31
+          - name: opensAt
+            label: Бүртгэл эхлэх цаг
+            widget: string
+            pattern:
+              - "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+              - "ЦЦ:ММ хэлбэрээр бичнэ. Жишээ: 09:00"
+            hint: "Монголын цагаар. Энэ цагаас «Бүртгүүлэх» товч гарч ирнэ."
           - name: closes
             label: Бүртгэл дуусах өдөр
             widget: number
             value_type: int
             min: 1
             max: 31
+          - name: closesAt
+            label: Бүртгэл дуусах цаг
+            widget: string
+            pattern:
+              - "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+              - "ЦЦ:ММ хэлбэрээр бичнэ. Жишээ: 18:00"
+            hint: "Монголын цагаар. Энэ цагт «Бүртгүүлэх» товч алга болно."
           - name: contestFrom
             label: Сорилго эхлэх өдөр
             widget: number

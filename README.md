@@ -131,10 +131,11 @@ Task tables are standard Markdown tables. A word in braces such as
 `{contestDates}` is filled from the site's data (`src/content/vars.tsx`), so a
 date or a number is still written in one place.
 
-The registration dates are numbers in `src/content/cms/registration.json`;
+The registration dates are numbers in `src/content/cms/registration.json`,
+with the opening and closing times as HH:MM (Mongolian time);
 every page builds its dates from them (`src/config/registration.ts`). The
 «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
-(enter the contest) buttons switch on and off by themselves on those dates, in
+(enter the contest) buttons switch on and off by themselves at those times, in
 the visitor's browser, so no rebuild is needed when a date passes.
 
 ## Rules for content and design
