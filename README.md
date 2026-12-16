@@ -138,7 +138,10 @@ every page builds its dates from them (`src/config/registration.ts`). The
 «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
 (enter the contest) buttons, and the strip above the menu with the time left to
 register, change over by themselves at those times, in the visitor's browser,
-so no rebuild is needed when a date passes.
+so no rebuild is needed when a date passes. The picture shown with shared links
+(`/share.png`, `src/app/share.png/route.tsx`) is drawn at build time from the
+same dates and skills. Facebook keeps old pictures for a while; after a change,
+press "Scrape Again" in its Sharing Debugger.
 
 ## Rules for content and design
 

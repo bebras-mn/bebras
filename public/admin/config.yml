@@ -65,10 +65,19 @@ collections:
                 label: Чадваруудын гарчиг
                 widget: string
                 hint: "Минжийн доорх зургаан чадварын дээр гарна. Чадваруудыг доорх «Ач холбогдол» хэсэгт засна."
+          - name: stats
+            label: Бебрас тоогоор
+            widget: list
+            min: 1
+            summary: "{{fields.figure}}"
+            hint: "Дээд хэсгийн доор зэрэгцэж гарна. Гурван баримт тохиромжтой."
+            fields:
+              - { name: figure, label: Тоо, widget: string }
+              - { name: text, label: Тайлбар, widget: string }
           - name: taskPicks
             label: Нүүр хуудсанд гарах жишээ бодлого
             widget: object
-            hint: "Ангилал бүрээс нэг бодлого «Жишээ бодлого» хэсэгт зурагтай нь гарна. Өөр ангийн бодлого сонговол тухайн ангийн эхний бодлого гарна."
+            hint: "Ангиллын карт бүрт нэг бодлого зурагтай нь гарна. Өөр ангийн бодлого сонговол тухайн ангийн эхний бодлого гарна."
             fields:
               - name: pre-primary
                 label: 1–2 дугаар анги
@@ -113,7 +122,25 @@ collections:
                 search_fields: [title]
                 display_fields: [title]
           - name: categories
-            label: Ангилал
+            label: Ангилал, жишээ бодлого
+            widget: object
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - {
+                  name: text,
+                  label: Текст,
+                  widget: markdown,
+                  buttons: [bold, italic, link],
+                  editor_components: [],
+                }
+              - { name: more, label: Ангиллын холбоосын нэр, widget: string }
+              - {
+                  name: allTasks,
+                  label: Жишээ бодлогын холбоосын нэр,
+                  widget: string,
+                }
+          - name: about
+            label: Бебрас гэж юу вэ?
             widget: object
             fields: &section_fields
               - { name: title, label: Гарчиг, widget: string }
@@ -134,10 +161,6 @@ collections:
                   editor_components: [],
                 }
               - { name: more, label: Холбоосын нэр, widget: string }
-          - name: about
-            label: Бебрас гэж юу вэ?
-            widget: object
-            fields: *section_fields
           - name: benefits
             label: Ач холбогдол
             widget: object
@@ -161,11 +184,41 @@ collections:
                       - { label: Алхмууд, value: steps }
                       - { label: Зүй тогтол, value: pattern }
                       - { label: Өгөгдөл, value: data }
+                  - { name: text, label: Тайлбар, widget: string }
+                  - name: task
+                    label: Энэ чадварыг харуулах жишээ бодлого
+                    widget: relation
+                    collection: tasks
+                    value_field: "{{slug}}"
+                    search_fields: [title]
+                    display_fields: [title]
+                    required: false
+              - {
+                  name: exampleLabel,
+                  label: "«Жишээ» гэсэн бичиг",
+                  widget: string,
+                }
               - { name: closing, label: Төгсгөлийн өгүүлбэр, widget: string }
-          - name: tasks
-            label: Жишээ бодлого
+          - name: teachers
+            label: Багш, сургуульд
             widget: object
-            fields: *section_fields
+            fields:
+              - { name: title, label: Гарчиг, widget: string }
+              - { name: text, label: Текст, widget: text }
+              - name: register
+                label: 1-р алхам (Бүртгэл)
+                widget: object
+                fields: &step_fields
+                  - { name: text, label: Текст, widget: text }
+                  - { name: more, label: Холбоосын нэр, widget: string }
+              - name: instructions
+                label: 2-р алхам (Сорилгод оролцох заавар)
+                widget: object
+                fields: *step_fields
+              - name: tasks
+                label: 3-р алхам (Жишээ бодлого)
+                widget: object
+                fields: *step_fields
           - name: schedule
             label: Сорилгын хуваарь
             widget: object
@@ -1209,6 +1262,18 @@ collections:
                   - { name: hours, label: Цаг, widget: string }
                   - { name: minutes, label: Минут, widget: string }
                   - { name: left, label: Үлдлээ, widget: string }
+          - name: shareImage
+            label: Хуваалцах зураг
+            widget: object
+            hint: "Facebook зэрэгт холбоос хуваалцахад гарах зураг. Нэр, зургаан чадварыг нүүр хуудсаас өөрөө авна."
+            fields:
+              - name: lines
+                label: Огнооны мөрүүд
+                widget: list
+                min: 1
+                max: 2
+                hint: "{registrationDays} — бүртгэлийн өдрүүд, {contestDays} — сорилгын өдрүүд."
+                field: { name: line, label: Мөр, widget: string }
           - name: menu
             label: Үндсэн цэс
             widget: object

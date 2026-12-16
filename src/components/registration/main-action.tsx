@@ -3,9 +3,10 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import type {
-  Registration,
-  RegistrationStatus,
+import {
+  directLink,
+  type Registration,
+  type RegistrationStatus,
 } from "@/lib/registration-status";
 
 import { useRegistrationStatus } from "./use-registration-status";
@@ -26,24 +27,17 @@ export function MainAction({
   /** The button words (general.json `buttons`). */
   labels: { register: string; contest: string };
 }) {
-  const status = useRegistrationStatus(registration, built);
+  const link = directLink(
+    useRegistrationStatus(registration, built),
+    registration,
+  );
   const accent = buttonVariants({ variant: "accent" });
 
-  if (status === "contest" && registration.contestUrl) {
-    return (
-      <a href={registration.contestUrl} className={accent}>
-        {labels.contest}
-      </a>
-    );
-  }
-  if (status === "open" && registration.url) {
-    return (
-      <a href={registration.url} className={accent}>
-        {labels.register}
-      </a>
-    );
-  }
-  return (
+  return link ? (
+    <a href={link.href} className={accent}>
+      {labels[link.label]}
+    </a>
+  ) : (
     <Link href="/register" className={accent}>
       {labels.register}
     </Link>

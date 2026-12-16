@@ -46,6 +46,21 @@ export function registrationStatus(
 }
 
 /**
+ * What a visitor can do right now on the separate registration and contest
+ * sites, and which button word goes with it (general.json `buttons`).
+ * Undefined between the stages and while a link is missing.
+ */
+export function directLink(
+  status: RegistrationStatus,
+  { url, contestUrl }: Registration,
+): { href: string; label: "register" | "contest" } | undefined {
+  if (status === "open" && url) return { href: url, label: "register" };
+  if (status === "contest" && contestUrl)
+    return { href: contestUrl, label: "contest" };
+  return undefined;
+}
+
+/**
  * Whole minutes until registration closes, rounded up, so the last minute
  * reads 1. Undefined while registration is not open.
  */

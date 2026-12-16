@@ -1,5 +1,9 @@
+import type { Route } from "next";
+import Link from "next/link";
+
 import { Container } from "@/components/ui/container";
 import { pages } from "@/content";
+import { getTask } from "@/content/tasks";
 
 import { SkillIcon } from "./skill-icon";
 
@@ -7,7 +11,8 @@ const { benefits } = pages.home;
 
 /**
  * «Бебрас хүүхдэд ямар ач холбогдолтой вэ?» (WP2.1 §5, ADD-05): what taking
- * part gives a child, on the warm children's background (BR03 #FFF3E3).
+ * part gives a child, on the warm children's background (BR03 #FFF3E3). Each
+ * skill has one line of explanation and an example task that shows it.
  */
 export function Benefits() {
   return (
@@ -20,17 +25,32 @@ export function Benefits() {
           {benefits.title}
         </h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {benefits.items.map((b) => (
-            <li
-              key={b.name}
-              className="flex min-h-16 items-center gap-4 rounded-2xl bg-paper px-4 py-3"
-            >
-              <SkillIcon name={b.icon} className="size-9" />
-              <span className="font-display text-lg font-semibold text-sky">
-                {b.name}
-              </span>
-            </li>
-          ))}
+          {benefits.items.map((skill) => {
+            const task = skill.task && getTask(skill.task);
+            return (
+              <li
+                key={skill.name}
+                className="flex flex-col rounded-2xl bg-paper px-5 pt-4 pb-3"
+              >
+                <h3 className="flex items-center gap-3 text-lg leading-tight font-semibold text-sky">
+                  <SkillIcon name={skill.icon} className="size-9" />
+                  {skill.name}
+                </h3>
+                <p className="mt-2 text-base">{skill.text}</p>
+                {task && (
+                  <p className="mt-auto text-base text-ink-soft">
+                    {benefits.exampleLabel}{" "}
+                    <Link
+                      href={`/tasks/${task.slug}` as Route}
+                      className="inline-flex min-h-11 items-center font-display font-medium text-sky underline decoration-2 underline-offset-4 hover:decoration-beaver"
+                    >
+                      {task.title}
+                    </Link>
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-6 font-display text-[1.375rem] font-semibold text-ink">
           {benefits.closing}

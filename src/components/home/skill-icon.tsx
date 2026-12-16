@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * which icon each one gets are in src/content/cms/pages/home.json, edited at
  * /admin; the keys here are the choices the editor offers.
  */
-const icons: Record<SkillIconName, ReactNode> = {
+export const skillIcons: Record<SkillIconName, ReactNode> = {
   // A decision: one question, two ways on.
   logic: (
     <>
@@ -72,7 +72,7 @@ export function SkillIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {icons[name]}
+      {skillIcons[name]}
     </svg>
   );
 }

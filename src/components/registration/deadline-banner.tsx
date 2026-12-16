@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegments } from "next/navigation";
 import { Fragment } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
+  directLink,
   type Registration,
   type RegistrationStatus,
   splitMinutes,
 } from "@/lib/registration-status";
 import { cn } from "@/lib/utils";
 
+import { useOnTaskPage } from "./use-on-task-page";
 import {
   useMinutesLeft,
   useRegistrationStatus,
@@ -50,12 +51,11 @@ export function DeadlineBanner({
 }) {
   const status = useRegistrationStatus(registration, built);
   const minutes = useMinutesLeft(registration);
-  const [section, page] = useSelectedLayoutSegments();
+  const onTaskPage = useOnTaskPage();
+  const link = directLink(status, registration);
 
-  // One example task fills a laptop screen, so it goes without the strip.
-  const isTask = section === "tasks" && page && page !== "about";
   const message = text.stages[status];
-  if (!message || isTask) return null;
+  if (!message || onTaskPage) return null;
 
   return (
     <aside className="bg-gold text-ink">
@@ -71,7 +71,18 @@ export function DeadlineBanner({
             <Counter minutes={minutes} text={text.counter} />
           )}
         </div>
-        <Action status={status} registration={registration} text={text} />
+        {/* On phones the bar at the bottom of the screen has the button. */}
+        {link && (
+          <a
+            href={link.href}
+            className={buttonVariants({
+              className:
+                "hidden min-h-11 shrink-0 px-4 text-base sm:inline-flex",
+            })}
+          >
+            {text.buttons[link.label]}
+          </a>
+        )}
       </Container>
     </aside>
   );
@@ -111,34 +122,5 @@ function Counter({ minutes, text }: { minutes?: number; text: CounterText }) {
       ))}
       {text.left}
     </p>
-  );
-}
-
-/** Straight to the registration form, or to the contest on its days. */
-function Action({
-  status,
-  registration,
-  text,
-}: {
-  status: RegistrationStatus;
-  registration: Registration;
-  text: BannerText;
-}) {
-  const action =
-    status === "open"
-      ? { href: registration.url, label: text.buttons.register }
-      : status === "contest"
-        ? { href: registration.contestUrl, label: text.buttons.contest }
-        : undefined;
-  if (!action?.href) return null;
-  return (
-    <a
-      href={action.href}
-      className={buttonVariants({
-        className: "hidden min-h-11 shrink-0 px-4 text-base sm:inline-flex",
-      })}
-    >
-      {action.label}
-    </a>
   );
 }

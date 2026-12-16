@@ -41,6 +41,7 @@ export const textVars = {
   scheduleSentence: schedule.sentence,
   registrationDates: `${schedule.registration} (${schedule.closing})`,
   contestDates: schedule.contest,
+  registrationDays: schedule.registrationShort,
   contestDays: schedule.contestShort,
   registrationOpens: schedule.opens,
   registrationCloses: schedule.closingTime,

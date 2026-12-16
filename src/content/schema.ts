@@ -138,6 +138,8 @@ export const general = z.object({
     after: optionalText,
     counter: texts("days", "hours", "minutes", "left"),
   }),
+  /** The dates on the picture shown with shared links (/share.png). */
+  shareImage: z.object({ lines: z.array(text) }),
   menu: texts(
     "home",
     "about",
@@ -239,14 +241,30 @@ const homePage = z.object({
   hero: texts("text", "tasksButton", "bubble", "skillsTitle").extend({
     chips: z.array(text),
   }),
-  categories: texts("title", "text", "more"),
+  /** Bebras in numbers: a figure with its unit, and what it counts. */
+  stats: z.array(texts("figure", "text")),
+  categories: texts("title", "text", "more", "allTasks"),
   about: texts("title", "text", "more"),
   benefits: z.object({
     title: text,
-    items: z.array(z.object({ name: text, icon: z.enum(skillIcons) })),
+    items: z.array(
+      z.object({
+        name: text,
+        icon: z.enum(skillIcons),
+        text,
+        /** An example task that shows the skill; empty shows none. */
+        task: optionalText,
+      }),
+    ),
+    exampleLabel: text,
     closing: text,
   }),
-  tasks: texts("title", "text", "more"),
+  /** Three steps for a school, each with the link to its page. */
+  teachers: texts("title", "text").extend({
+    register: texts("text", "more"),
+    instructions: texts("text", "more"),
+    tasks: texts("text", "more"),
+  }),
   schedule: texts("title", "text", "more"),
   parents: texts("title", "text", "more"),
   /** The task shown for each category; an empty pick shows its first task. */

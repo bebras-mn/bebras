@@ -184,6 +184,26 @@ test("the home page names the six skills under the beaver", async ({
   await expect(list.getByRole("listitem")).toHaveText(names);
 });
 
+test("every grade card on the home page leads to an example task", async ({
+  page,
+}) => {
+  await open(page, "/");
+  const grades = page.getByRole("main").locator("li", {
+    has: page.locator('a[href^="/contest/instructions/"]'),
+  });
+  await expect(grades.locator('a[href^="/tasks/"]')).toHaveCount(6);
+});
+
+test("shared links have a picture", async ({ page }) => {
+  await open(page, "/");
+  const image = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute("content");
+  const response = await page.request.get(new URL(image!).pathname);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("image/png");
+});
+
 test("a task checks the answer, then shows the solution", async ({ page }) => {
   const task = read("tasks/beaver-dam.json");
   const right: string = task.answer.key;
@@ -230,7 +250,10 @@ test.describe("registration follows today's date in the browser", () => {
     const now = new Date(Date.UTC(year, month - 1, day, 4));
     const status = registrationStatus(registration, now);
 
-    test(`${name}: the register page and the home button`, async ({ page }) => {
+    test(`${name}: the register page and the home button`, async ({
+      page,
+      isMobile,
+    }) => {
       expect(status).toBe(name);
       await page.clock.setFixedTime(now);
 
@@ -276,6 +299,19 @@ test.describe("registration follows today's date in the browser", () => {
             exact: true,
           }),
         ).toHaveAttribute("href", "/register");
+      }
+
+      // On phones the same button stays at the bottom of the screen.
+      const bar = page.locator("footer ~ div").getByRole("link", {
+        name: general.buttons[status === "contest" ? "contest" : "register"],
+        exact: true,
+      });
+      if (isMobile && (status === "open" || status === "contest")) {
+        await expect(bar).toBeInViewport({ ratio: 1 });
+        await open(page, "/tasks/beaver-dam");
+        await expect(bar).toHaveCount(0);
+      } else {
+        await expect(bar).not.toBeVisible();
       }
     });
   }

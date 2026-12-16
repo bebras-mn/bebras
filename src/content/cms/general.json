@@ -19,6 +19,12 @@
       "left": "үлдлээ"
     }
   },
+  "shareImage": {
+    "lines": [
+      "Бүртгэл: {registrationDays}",
+      "Сорилго: {contestDays}"
+    ]
+  },
   "menu": {
     "home": "Нүүр",
     "about": "Бебрасын тухай",

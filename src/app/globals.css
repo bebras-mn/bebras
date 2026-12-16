@@ -80,7 +80,8 @@
 }
 
 html {
-  scroll-padding-top: 1.5rem;
+  /* The bottom leaves room for the phone button. */
+  scroll-padding-block: 1.5rem 5rem;
 }
 
 body {
