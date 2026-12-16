@@ -25,8 +25,6 @@ export type AgeGroup = {
   tone: string;
   /** Border in the category's darker edge colour. */
   edge: string;
-  /** Ring in the category's darker edge colour. */
-  ring: string;
 };
 
 export const ageGroups: AgeGroup[] = [
@@ -38,7 +36,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["pre-primary"],
     tone: "bg-grade-1 text-sky",
     edge: "border-grade-1-edge",
-    ring: "ring-grade-1-edge",
   },
   {
     id: "primary",
@@ -48,7 +45,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["primary"],
     tone: "bg-grade-2 text-sky",
     edge: "border-grade-2-edge",
-    ring: "ring-grade-2-edge",
   },
   {
     id: "benjamins",
@@ -58,7 +54,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["benjamins"],
     tone: "bg-grade-3 text-sky",
     edge: "border-grade-3-edge",
-    ring: "ring-grade-3-edge",
   },
   {
     id: "cadets",
@@ -68,7 +63,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["cadets"],
     tone: "bg-grade-4 text-sky",
     edge: "border-grade-4-edge",
-    ring: "ring-grade-4-edge",
   },
   {
     id: "juniors",
@@ -78,7 +72,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["juniors"],
     tone: "bg-grade-5 text-sky",
     edge: "border-grade-5-edge",
-    ring: "ring-grade-5-edge",
   },
   {
     id: "seniors",
@@ -88,7 +81,6 @@ export const ageGroups: AgeGroup[] = [
     about: pages.contest.categories["seniors"],
     tone: "bg-grade-6 text-sky",
     edge: "border-grade-6-edge",
-    ring: "ring-grade-6-edge",
   },
 ];
 

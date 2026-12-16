@@ -8,8 +8,8 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 
-import { pages, parseContent, taskPage } from "@/content";
-import { type AgeGroup, ageGroups, type GroupId } from "@/content/groups";
+import { parseContent, taskPage } from "@/content";
+import { type AgeGroup, ageGroups } from "@/content/groups";
 import {
   type BlockFile,
   type Difficulty,
@@ -132,15 +132,4 @@ export function tasksByGroup(): { group: AgeGroup; tasks: Task[] }[] {
     group,
     tasks: tasks.filter((t) => t.group === group.id),
   }));
-}
-
-/**
- * The task shown for a group on the home page, as on bebras.org/home: the one
- * picked at /admin, or else the group's first task.
- */
-export function homeTask(group: GroupId): Task | undefined {
-  const picked = getTask(pages.home.taskPicks[group]);
-  return picked?.group === group
-    ? picked
-    : tasks.find((t) => t.group === group);
 }

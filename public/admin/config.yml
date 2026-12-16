@@ -74,56 +74,10 @@ collections:
             fields:
               - { name: figure, label: Тоо, widget: string }
               - { name: text, label: Тайлбар, widget: string }
-          - name: taskPicks
-            label: Нүүр хуудсанд гарах жишээ бодлого
-            widget: object
-            hint: "Ангиллын карт бүрт нэг бодлого зурагтай нь гарна. Өөр ангийн бодлого сонговол тухайн ангийн эхний бодлого гарна."
-            fields:
-              - name: pre-primary
-                label: 1–2 дугаар анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
-              - name: primary
-                label: 3–4 дүгээр анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
-              - name: benjamins
-                label: 5–6 дугаар анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
-              - name: cadets
-                label: 7–8 дугаар анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
-              - name: juniors
-                label: 9–10 дугаар анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
-              - name: seniors
-                label: 11–12 дугаар анги
-                widget: relation
-                collection: tasks
-                value_field: "{{slug}}"
-                search_fields: [title]
-                display_fields: [title]
           - name: categories
             label: Ангилал, жишээ бодлого
             widget: object
+            hint: "Анги сонгоход тухайн ангийн эхний дөрвөн жишээ бодлого гарна. Дарааллыг бодлогын «Дугаар» талбараар өөрчилнө."
             fields:
               - { name: title, label: Гарчиг, widget: string }
               - {

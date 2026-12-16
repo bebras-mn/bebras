@@ -184,14 +184,33 @@ test("the home page names the six skills under the beaver", async ({
   await expect(list.getByRole("listitem")).toHaveText(names);
 });
 
-test("every grade card on the home page leads to an example task", async ({
+test("choosing a grade shows its tasks, time and instructions", async ({
   page,
 }) => {
   await open(page, "/");
-  const grades = page.getByRole("main").locator("li", {
-    has: page.locator('a[href^="/contest/instructions/"]'),
-  });
-  await expect(grades.locator('a[href^="/tasks/"]')).toHaveCount(6);
+  const first = read("tasks/alien-residents.json").title;
+  const chosen = read("tasks/beaver-dam.json").title;
+  const panel = page.getByRole("tabpanel");
+  await expect(page.getByRole("tab")).toHaveCount(6);
+
+  // The youngest grade is open at first.
+  await expect(panel.getByRole("link", { name: first })).toBeVisible();
+
+  const grade = page.getByRole("tab", { name: "7–8 дугаар анги" });
+  await grade.click();
+  await expect(grade).toHaveAttribute("aria-selected", "true");
+  await expect(panel).toHaveCount(1);
+  await expect(panel).toContainText("18 бодлого");
+  await expect(panel.getByRole("link", { name: chosen })).toBeVisible();
+  await expect(panel.getByRole("link", { name: first })).toHaveCount(0);
+
+  // The arrow keys move between grades, as in any set of tabs.
+  await grade.press("ArrowRight");
+  await expect(panel).toContainText("9–10 дугаар анги");
+  await panel
+    .getByRole("link", { name: general.categoryCards.instructions })
+    .click();
+  await expect(page).toHaveURL(/\/contest\/instructions\/angi-9-10$/);
 });
 
 test("shared links have a picture", async ({ page }) => {

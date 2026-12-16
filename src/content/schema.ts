@@ -267,8 +267,6 @@ const homePage = z.object({
   }),
   schedule: texts("title", "text", "more"),
   parents: texts("title", "text", "more"),
-  /** The task shown for each category; an empty pick shows its first task. */
-  taskPicks: byGroup(z.string()),
 });
 
 const titledText = texts("title", "text");

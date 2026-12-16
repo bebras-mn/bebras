@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Benefits } from "@/components/home/benefits";
-import { CategoryCards } from "@/components/home/category-cards";
+import { GradePicker } from "@/components/home/grade-picker";
 import { HeroScene } from "@/components/home/hero-scene";
 import { StatsStrip } from "@/components/home/stats-strip";
 import { Teachers } from "@/components/home/teachers";
@@ -24,7 +24,7 @@ export default function HomePage() {
       <StatsStrip />
 
       <Container className="mt-16 lg:mt-20">
-        <h2 className="text-[1.875rem] font-semibold">
+        <h2 id="grades" className="text-[1.875rem] font-semibold">
           {home.categories.title}
         </h2>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-8">
@@ -37,7 +37,7 @@ export default function HomePage() {
           </p>
         </div>
         <div className="mt-5">
-          <CategoryCards withExample />
+          <GradePicker labelledBy="grades" />
         </div>
       </Container>
 
