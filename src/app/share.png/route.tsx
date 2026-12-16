@@ -129,18 +129,30 @@ export function GET() {
         style={{
           display: "flex",
           flexDirection: "column",
-          padding: "12px 16px 14px",
-          borderRadius: 28,
+          borderRadius: 24,
+          overflow: "hidden",
           background: color.paper,
         }}
       >
         <div
-          style={{ display: "flex", justifyContent: "center", fontSize: 32 }}
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            padding: "7px 0 10px",
+            background: color.sky,
+            color: color.paper,
+            fontSize: 32,
+          }}
         >
           {pages.home.hero.skillsTitle}
         </div>
         <div
-          style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 4,
+            padding: "10px 16px 12px",
+          }}
         >
           {pages.home.benefits.items.map((skill, i) => (
             <div
@@ -149,8 +161,8 @@ export function GET() {
                 display: "flex",
                 alignItems: "center",
                 gap: 18,
-                width: 356,
-                height: 92,
+                width: 357,
+                height: 86,
                 padding: "0 18px",
                 borderRadius: 18,
                 background: i === 0 ? color.gold : color.paper,

@@ -53,11 +53,11 @@ export function HeroScene() {
         />
       </div>
 
-      <div className="relative z-10 rounded-2xl bg-paper p-3 pt-3.5">
-        <h2 className="text-center text-[clamp(0.9375rem,3.6cqw,1.125rem)] leading-tight font-semibold text-sky">
+      <div className="relative z-10 overflow-hidden rounded-2xl bg-paper">
+        <h2 className="bg-sky px-4 py-2.5 text-center text-[clamp(0.9375rem,3.6cqw,1.125rem)] leading-tight font-semibold text-paper">
           {hero.skillsTitle}
         </h2>
-        <ul className="mt-2.5 grid grid-cols-2 gap-x-1.5 gap-y-1 @lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-1.5 gap-y-1 p-2.5 @lg:grid-cols-3">
           {benefits.items.map((skill, i) => (
             <li
               key={skill.name}
