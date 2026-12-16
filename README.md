@@ -77,6 +77,7 @@ The text and numbers live in `src/content/cms/`, which the organiser edits at
 | ------------------------------------------------- | ------------------------------------------------ |
 | Any page's title, lead, text, FAQ, lists          | `src/content/cms/pages/<page>.json` (`/admin`)   |
 | Site name, slogan, menu, tabs, buttons, footer    | `src/content/cms/general.json` (`/admin`)        |
+| The strip above the menu (deadline, counter)      | `src/content/cms/general.json` (`/admin`)        |
 | Picture alt texts, error page, small labels       | `src/content/cms/general.json` (`/admin`)        |
 | Words on every task page, levels, topics          | `src/content/cms/task-page.json` (`/admin`)      |
 | Example tasks (text, pictures, answers)           | `src/content/cms/tasks/<slug>.json` (`/admin`)   |
@@ -135,8 +136,9 @@ The registration dates are numbers in `src/content/cms/registration.json`,
 with the opening and closing times as HH:MM (Mongolian time);
 every page builds its dates from them (`src/config/registration.ts`). The
 «Бүртгүүлэх» (register) and «Сорилгод нэвтрэх»
-(enter the contest) buttons switch on and off by themselves at those times, in
-the visitor's browser, so no rebuild is needed when a date passes.
+(enter the contest) buttons, and the strip above the menu with the time left to
+register, change over by themselves at those times, in the visitor's browser,
+so no rebuild is needed when a date passes.
 
 ## Rules for content and design
 

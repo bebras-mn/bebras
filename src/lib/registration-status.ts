@@ -45,6 +45,25 @@ export function registrationStatus(
   return "after";
 }
 
+/**
+ * Whole minutes until registration closes, rounded up, so the last minute
+ * reads 1. Undefined while registration is not open.
+ */
+export function minutesLeft(days: ScheduleDays, now = new Date()) {
+  if (registrationStatus(days, now) !== "open") return undefined;
+  const closes = moment(days, days.closes, days.closesAt);
+  return Math.ceil((closes - now.getTime()) / 60_000);
+}
+
+/** Minutes as days, hours and minutes, for the counter. */
+export function splitMinutes(total: number) {
+  return {
+    days: Math.floor(total / (24 * 60)),
+    hours: Math.floor(total / 60) % 24,
+    minutes: total % 60,
+  };
+}
+
 /** The schedule with its two links, as a page hands it to the browser. */
 export type Registration = ScheduleDays & {
   /** The registration form; undefined until there is one. */

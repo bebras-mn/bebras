@@ -1,14 +1,18 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  minutesLeft,
   type Registration,
   registrationStatus,
   type RegistrationStatus,
 } from "@/lib/registration-status";
 
-/** Check the date every minute, and when the tab comes back into view. */
+/**
+ * Check the time every ten seconds, so the last minute before closing is right,
+ * and when the tab comes back into view. Nothing renders unless it changed.
+ */
 function subscribe(onChange: () => void) {
-  const timer = setInterval(onChange, 60_000);
+  const timer = setInterval(onChange, 10_000);
   document.addEventListener("visibilitychange", onChange);
   return () => {
     clearInterval(timer);
@@ -32,5 +36,17 @@ export function useRegistrationStatus(
     subscribe,
     () => registrationStatus(registration),
     () => built,
+  );
+}
+
+/**
+ * Minutes until registration closes, for the counter. Undefined in the built
+ * HTML, which cannot know when it will be read, and outside registration.
+ */
+export function useMinutesLeft(registration: Registration) {
+  return useSyncExternalStore(
+    subscribe,
+    () => minutesLeft(registration),
+    () => undefined,
   );
 }

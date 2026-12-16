@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { registrationStatus } from "./registration-status";
+import {
+  minutesLeft,
+  registrationStatus,
+  splitMinutes,
+} from "./registration-status";
 
 const days = {
   year: 2026,
@@ -29,5 +33,29 @@ describe("registrationStatus", () => {
     [21, "00:00", "after"],
   ] as const)("12/%i %s in Ulaanbaatar is %s", (day, time, status) => {
     expect(registrationStatus(days, ulaanbaatar(day, time))).toBe(status);
+  });
+});
+
+describe("minutesLeft", () => {
+  it.each([
+    [2, "08:59", undefined],
+    [13, "18:00", 24 * 60],
+    [14, "17:00", 60],
+    [14, "17:59", 1],
+    [14, "17:59:30", 1],
+    [14, "18:00", undefined],
+    [19, "12:00", undefined],
+  ] as const)("12/%i %s leaves %s", (day, time, minutes) => {
+    expect(minutesLeft(days, ulaanbaatar(day, time))).toBe(minutes);
+  });
+});
+
+describe("splitMinutes", () => {
+  it.each([
+    [1, { days: 0, hours: 0, minutes: 1 }],
+    [60, { days: 0, hours: 1, minutes: 0 }],
+    [24 * 60 + 5 * 60 + 12, { days: 1, hours: 5, minutes: 12 }],
+  ])("%i minutes", (total, parts) => {
+    expect(splitMinutes(total)).toEqual(parts);
   });
 });

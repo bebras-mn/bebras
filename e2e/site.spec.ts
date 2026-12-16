@@ -2,7 +2,11 @@ import fs from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { registrationStatus } from "../src/lib/registration-status";
+import {
+  minutesLeft,
+  registrationStatus,
+  splitMinutes,
+} from "../src/lib/registration-status";
 
 /*
  * Browser tests of the built site (out/), on a laptop and a phone screen.
@@ -17,6 +21,15 @@ const general = read("general.json");
 const taskPage = read("task-page.json");
 const registerPage = read("pages/register.json");
 const registration = read("registration.json");
+
+/** A content text as it shows on the page, its {placeholders} filled in. */
+const shown = (template: string) =>
+  new RegExp(
+    template
+      .split(/\{\w+\}/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join(".+"),
+  );
 
 /** Every page in the sitemap, as a path. */
 const paths = [
@@ -93,11 +106,17 @@ test("no link or file inside the site is broken", async ({
   }
 });
 
-test("an unknown address shows the not-found page", async ({ page }) => {
-  const response = await page.goto("/no-such-page");
-  expect(response?.status()).toBe(404);
-  await expect(page.locator("h1")).toHaveText(general.notFound.title);
-});
+for (const path of ["/no-such-page", "/tasks/no-such-task"]) {
+  test(`${path} shows the not-found page`, async ({ page }) => {
+    const crashes: string[] = [];
+    page.on("pageerror", (error) => crashes.push(error.message));
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("h1")).toHaveText(general.notFound.title);
+    await page.waitForLoadState("networkidle");
+    expect(crashes).toEqual([]);
+  });
+}
 
 test.describe("main menu", () => {
   test("marks the page you are on", async ({ page, isMobile }) => {
@@ -130,6 +149,39 @@ test.describe("main menu", () => {
     await expect(page.locator("h1")).toHaveText(read("pages/faq.json").title);
     await expect(menu).not.toHaveAttribute("open");
   });
+});
+
+test("the strip above the menu leaves room on a task page", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(
+    new Date(
+      Date.UTC(
+        registration.year,
+        registration.month - 1,
+        registration.opens,
+        4,
+      ),
+    ),
+  );
+  const banner = page.getByRole("complementary");
+  await open(page, "/tasks");
+  await expect(banner).toBeVisible();
+  await open(page, "/tasks/beaver-dam");
+  await expect(banner).toHaveCount(0);
+});
+
+test("the home page names the six skills under the beaver", async ({
+  page,
+}) => {
+  await open(page, "/");
+  const names = read("pages/home.json").benefits.items.map(
+    (skill: { name: string }) => skill.name,
+  );
+  const list = page
+    .getByRole("heading", { name: read("pages/home.json").hero.skillsTitle })
+    .locator("xpath=following-sibling::ul");
+  await expect(list.getByRole("listitem")).toHaveText(names);
 });
 
 test("a task checks the answer, then shows the solution", async ({ page }) => {
@@ -186,6 +238,20 @@ test.describe("registration follows today's date in the browser", () => {
       await expect(page.locator("#status")).toHaveText(
         registerPage.status[status],
       );
+
+      const banner = page.getByRole("complementary");
+      await expect(banner.getByRole("link").first()).toHaveText(
+        shown(general.banner[status]),
+      );
+      const counter = banner.getByRole("timer");
+      if (status === "open") {
+        const left = splitMinutes(minutesLeft(registration, now)!);
+        await expect(counter).toContainText(
+          `${left.days} ${general.banner.counter.days}`,
+        );
+      } else {
+        await expect(counter).toHaveCount(0);
+      }
 
       await open(page, "/");
       const main = page.getByRole("main");

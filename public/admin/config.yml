@@ -45,6 +45,12 @@ collections:
             label: Дээд хэсэг
             widget: object
             fields:
+              - name: chips
+                label: Богино мэдээлэл
+                widget: list
+                min: 1
+                hint: "Хэнд, юу шаардах, хэзээ. Тус бүр цөөн үгтэй байна. {contestDays} — сорилгын өдрүүд."
+                field: { name: chip, label: Мэдээлэл, widget: string }
               - name: text
                 label: Уриан доорх өгүүлбэр
                 widget: text
@@ -55,14 +61,14 @@ collections:
                 label: Минжийн хэлж буй үг
                 widget: text
                 hint: "Шинэ мөрөнд шилжүүлэх бол Enter дарна."
-              - name: taskLink
-                label: Бодлогын зургийн холбоосын нэр
+              - name: skillsTitle
+                label: Чадваруудын гарчиг
                 widget: string
-                hint: "Нүдэнд харагдахгүй, дэлгэц уншигч уншина. {task} — бодлогын нэр, {grade} — анги."
+                hint: "Минжийн доорх зургаан чадварын дээр гарна. Чадваруудыг доорх «Ач холбогдол» хэсэгт засна."
           - name: taskPicks
             label: Нүүр хуудсанд гарах жишээ бодлого
             widget: object
-            hint: "Ангилал бүрээс нэг бодлого: дээд хэсгийн тойрогт болон «Жишээ бодлого» хэсэгт зурагтай нь гарна. Өөр ангийн бодлого сонговол тухайн ангийн эхний бодлого гарна."
+            hint: "Ангилал бүрээс нэг бодлого «Жишээ бодлого» хэсэгт зурагтай нь гарна. Өөр ангийн бодлого сонговол тухайн ангийн эхний бодлого гарна."
             fields:
               - name: pre-primary
                 label: 1–2 дугаар анги
@@ -138,10 +144,11 @@ collections:
             fields:
               - { name: title, label: Гарчиг, widget: string }
               - name: items
-                label: Ач холбогдлууд
+                label: Чадварууд
                 widget: list
                 min: 1
                 summary: "{{fields.name}}"
+                hint: "Нүүр хуудасны дээд хэсэгт мөн энэ дарааллаар гарна; эхнийх нь шар өнгөөр ялгарна."
                 fields:
                   - { name: name, label: Нэр, widget: string }
                   - name: icon
@@ -1165,6 +1172,43 @@ collections:
               - { name: tagline, label: Дэд гарчиг, widget: string }
               - { name: slogan, label: Уриа, widget: string }
               - { name: description, label: Хайлтын тайлбар, widget: text }
+          - name: banner
+            label: Дээд талын мэдэгдэл
+            widget: object
+            hint: "Цэсний дээр гарах шар зурвас. Огнооноос хамаарч нэг нь өөрөө гарна. Хоосон орхивол тухайн үед мэдэгдэл харагдахгүй. Огноог «Бүртгэл, сорилгын огноо» дотроос засна."
+            fields:
+              - name: before
+                label: Бүртгэл эхлэхээс өмнө
+                widget: string
+                required: false
+                hint: "{registrationOpens} — бүртгэл эхлэх огноо."
+              - name: open
+                label: Бүртгэл нээлттэй үед
+                widget: string
+                required: false
+                hint: "{registrationCloses} — бүртгэл хаагдах өдөр, цаг. Ард нь үлдсэн хугацаа гарна."
+              - name: closed
+                label: Бүртгэл хаагдсаны дараа
+                widget: string
+                required: false
+                hint: "{contestDays} — сорилгын өдрүүд."
+              - name: contest
+                label: Сорилгын өдрүүдэд
+                widget: string
+                required: false
+              - name: after
+                label: Сорилгын дараа
+                widget: string
+                required: false
+                hint: "Дүн гарсны дараа өөрчилж эсвэл хоосон болгоно."
+              - name: counter
+                label: Үлдсэн хугацааны үгс
+                widget: object
+                fields:
+                  - { name: days, label: Өдөр, widget: string }
+                  - { name: hours, label: Цаг, widget: string }
+                  - { name: minutes, label: Минут, widget: string }
+                  - { name: left, label: Үлдлээ, widget: string }
           - name: menu
             label: Үндсэн цэс
             widget: object

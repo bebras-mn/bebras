@@ -102,8 +102,8 @@ export const diagramNames = [
 ] as const;
 export type DiagramName = (typeof diagramNames)[number];
 
-/** Icons for the home page's benefits (src/components/home/benefits.tsx). */
-export const benefitIcons = [
+/** Icons for the six skills (src/components/home/skill-icon.tsx). */
+export const skillIcons = [
   "logic",
   "solved",
   "idea",
@@ -111,7 +111,7 @@ export const benefitIcons = [
   "pattern",
   "data",
 ] as const;
-export type BenefitIcon = (typeof benefitIcons)[number];
+export type SkillIconName = (typeof skillIcons)[number];
 
 /** One value for each category. */
 function byGroup<T extends z.ZodType>(value: T) {
@@ -129,6 +129,15 @@ function byGroup<T extends z.ZodType>(value: T) {
 
 export const general = z.object({
   site: texts("name", "fullName", "tagline", "slogan", "description"),
+  /** The strip above the menu: a text for each stage, hidden when empty. */
+  banner: z.object({
+    before: optionalText,
+    open: optionalText,
+    closed: optionalText,
+    contest: optionalText,
+    after: optionalText,
+    counter: texts("days", "hours", "minutes", "left"),
+  }),
   menu: texts(
     "home",
     "about",
@@ -227,12 +236,14 @@ export const approvals = z.object({
 /* ------------------------------------------------------------ pages */
 
 const homePage = z.object({
-  hero: texts("text", "tasksButton", "bubble", "taskLink"),
+  hero: texts("text", "tasksButton", "bubble", "skillsTitle").extend({
+    chips: z.array(text),
+  }),
   categories: texts("title", "text", "more"),
   about: texts("title", "text", "more"),
   benefits: z.object({
     title: text,
-    items: z.array(z.object({ name: text, icon: z.enum(benefitIcons) })),
+    items: z.array(z.object({ name: text, icon: z.enum(skillIcons) })),
     closing: text,
   }),
   tasks: texts("title", "text", "more"),
