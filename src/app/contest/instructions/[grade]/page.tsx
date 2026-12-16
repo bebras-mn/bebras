@@ -134,7 +134,7 @@ export default async function GradeInstructionsPage({
   );
 }
 
-/** «1–2 дугаар анги | Pre-Primary», above the title. */
+/** «2 дугаар анги | Pre-Primary», above the title. */
 function GradeLine({ group }: { group: AgeGroup }) {
   return (
     <p className="mb-2 flex flex-wrap items-center gap-x-3 font-display text-lg font-semibold text-ink">

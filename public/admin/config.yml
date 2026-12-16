@@ -51,9 +51,6 @@ collections:
                 min: 1
                 hint: "Хэнд, юу шаардах, хэзээ. Тус бүр цөөн үгтэй байна. {contestDays} — сорилгын өдрүүд."
                 field: { name: chip, label: Мэдээлэл, widget: string }
-              - name: text
-                label: Уриан доорх өгүүлбэр
-                widget: text
               - name: tasksButton
                 label: Цэнхэр товчны нэр
                 widget: string
@@ -87,7 +84,6 @@ collections:
                   buttons: [bold, italic, link],
                   editor_components: [],
                 }
-              - { name: more, label: Ангиллын холбоосын нэр, widget: string }
               - {
                   name: allTasks,
                   label: Жишээ бодлогын холбоосын нэр,
@@ -323,7 +319,7 @@ collections:
             label: Ангилал бүрийн жишээ сэдэв
             widget: object
             fields:
-              - { name: pre-primary, label: 1–2 дугаар анги, widget: text }
+              - { name: pre-primary, label: 2 дугаар анги, widget: text }
               - { name: primary, label: 3–4 дүгээр анги, widget: text }
               - { name: benjamins, label: 5–6 дугаар анги, widget: text }
               - { name: cadets, label: 7–8 дугаар анги, widget: text }
@@ -397,7 +393,7 @@ collections:
                 hint: "Тухайн ангийн эхлэх оноог «Сайтын мэдээлэл → Бодлогын тоо, хугацаа» дотор бөглөсөн үед л гарна."
               - {
                   name: greetingYounger,
-                  label: 1–4 дүгээр ангийн мэндчилгээ,
+                  label: 2–4 дүгээр ангийн мэндчилгээ,
                   widget: string,
                 }
               - {
@@ -740,7 +736,7 @@ collections:
         label: Ангилал
         widget: select
         options:
-          - { label: 1–2 дугаар анги, value: pre-primary }
+          - { label: 2 дугаар анги, value: pre-primary }
           - { label: 3–4 дүгээр анги, value: primary }
           - { label: 5–6 дугаар анги, value: benjamins }
           - { label: 7–8 дугаар анги, value: cadets }
@@ -1116,7 +1112,7 @@ collections:
         preview_path: /contest/format
         fields:
           - name: younger
-            label: 1–4 дүгээр анги
+            label: 2–4 дүгээр анги
             widget: object
             fields: &contest_rules
               - name: perLevel
@@ -1176,8 +1172,14 @@ collections:
             fields:
               - { name: name, label: Нэр, widget: string }
               - { name: fullName, label: Бүтэн нэр, widget: string }
-              - { name: tagline, label: Дэд гарчиг, widget: string }
-              - { name: slogan, label: Уриа, widget: string }
+              - name: tagline
+                label: Юуны тухай сайт болох
+                widget: string
+                hint: "Нүүр хуудасны том гарчиг."
+              - name: slogan
+                label: Уриа
+                widget: string
+                hint: "Нүүр хуудасны том гарчгийн доор гарна."
               - { name: description, label: Хайлтын тайлбар, widget: text }
           - name: banner
             label: Дээд талын мэдэгдэл
@@ -1286,10 +1288,18 @@ collections:
           - name: buttons
             label: Товчнууд
             widget: object
-            hint: "«Бүртгүүлэх» нүүр хуудсанд байнга, «Бүртгэл» хуудсанд бүртгэл нээлттэй үед гарна. «Сорилгод нэвтрэх» зөвхөн сорилгын өдрүүдэд, холбоос нь бөглөгдсөн үед гарна."
+            hint: "Нүүр хуудасны улбар шар товч өдрөөс хамаарч өөрөө солигдоно: бүртгэлийн үед, бүртгэл хаагдсаны дараа, сорилгын өдрүүдэд, сорилгын дараа."
             fields:
               - { name: register, label: Бүртгүүлэх, widget: string }
               - { name: contest, label: Сорилгод нэвтрэх, widget: string }
+              - name: closed
+                label: Бүртгэл хаагдсаны дараа
+                widget: string
+                hint: "{contestNumbers} — сорилгын өдрүүд тоогоор. Товч нь сорилгын заавар руу очно."
+              - name: after
+                label: Сорилгын дараа
+                widget: string
+                hint: "Товч нь сертификат, гүйцэтгэлийн тайлангийн хуудас руу очно."
           - name: footer
             label: Хөл хэсэг
             widget: object

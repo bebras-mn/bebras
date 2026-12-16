@@ -7,7 +7,7 @@ export type { GroupId };
 /**
  * The six categories (ангилал) of the Mongolian Bebras challenge, by school
  * grade. Each is shown by its grades with the international name beside them
- * («1–2 дугаар анги | Pre-Primary», WP2.4 WEB-IN01), with no Roman numerals.
+ * («2 дугаар анги | Pre-Primary», WP2.4 WEB-IN01), with no Roman numerals.
  * Links use `anchor()`. Each category has its pale colour and border (WP2.4)
  * and every card or chip also prints the grades, so colour is never the only
  * cue.
@@ -31,7 +31,7 @@ export const ageGroups: AgeGroup[] = [
   {
     id: "pre-primary",
     name: "Pre-Primary",
-    from: 1,
+    from: 2, // the Mongolian contest starts at grade 2 (burtgel.minj.mn)
     to: 2,
     about: pages.contest.categories["pre-primary"],
     tone: "bg-grade-1 text-sky",
@@ -90,14 +90,23 @@ export function getGroup(id: GroupId): AgeGroup {
   return group;
 }
 
-/** «5–6 дугаар анги», «3–4 дүгээр анги» */
+/** «2 дугаар анги», «3–4 дүгээр анги» */
 export function gradeLabel(group: AgeGroup) {
   return `${ordinalRange(group.from, group.to)} анги`;
 }
 
-/** The category's place on a page, «angi-5-6», for ids and #links. */
+/** The grades in digits, «2» or «3–4», for a table. */
+export function gradeRange({ from, to }: AgeGroup) {
+  return from === to ? `${to}` : `${from}–${to}`;
+}
+
+/**
+ * The category's place on a page, «angi-5-6», for ids and #links. Always the
+ * category's two grades, so «angi-1-2» keeps working although grade 1 does not
+ * take part.
+ */
 export function anchor(group: AgeGroup) {
-  return `angi-${group.from}-${group.to}`;
+  return `angi-${group.to - 1}-${group.to}`;
 }
 
 /** The category's contest instructions page (WP2.4 WEB-IN03). */

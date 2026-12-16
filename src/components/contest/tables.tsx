@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { contestRules, points, taskCount } from "@/config/contest";
 import { pages } from "@/content";
-import { ageGroups } from "@/content/groups";
+import { ageGroups, gradeRange } from "@/content/groups";
 import { difficultyLabel } from "@/content/tasks";
 import { cn } from "@/lib/utils";
 
@@ -113,7 +113,7 @@ export function FormatTable({ className }: { className?: string }) {
         return (
           <tr key={group.id}>
             <th scope="row" className={cn(rowHead, "whitespace-nowrap")}>
-              {group.from}–{group.to}
+              {gradeRange(group)}
             </th>
             <td className={tightCell}>{rules.perLevel}</td>
             <td className={tightCell}>{rules.perLevel}</td>

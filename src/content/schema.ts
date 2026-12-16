@@ -162,7 +162,7 @@ export const general = z.object({
     "tasks",
     "tasksAbout",
   ),
-  buttons: texts("register", "contest"),
+  buttons: texts("register", "contest", "closed", "after"),
   footer: texts("about", "international", "privacy", "license"),
   notFound: texts("title", "text", "home", "tasks"),
   categoryCards: texts("instructions", "tasks"),
@@ -224,7 +224,7 @@ const contestRules = z.object({
 });
 
 export const contest = z.object({
-  /** Grades 1–4. */
+  /** Grades 2–4. */
   younger: contestRules,
   /** Grades 5–12. */
   older: contestRules,
@@ -238,12 +238,12 @@ export const approvals = z.object({
 /* ------------------------------------------------------------ pages */
 
 const homePage = z.object({
-  hero: texts("text", "tasksButton", "bubble", "skillsTitle").extend({
+  hero: texts("tasksButton", "bubble", "skillsTitle").extend({
     chips: z.array(text),
   }),
   /** Bebras in numbers: a figure with its unit, and what it counts. */
   stats: z.array(texts("figure", "text")),
-  categories: texts("title", "text", "more", "allTasks"),
+  categories: texts("title", "text", "allTasks"),
   about: texts("title", "text", "more"),
   benefits: z.object({
     title: text,

@@ -71,6 +71,8 @@ export const schedule = {
   /** «12 дугаар сарын 2–17», «12 дугаар сарын 19–20»: without the year. */
   registrationShort: `${monthOf} ${opens}–${closes}`,
   contestShort: `${monthOf} ${contestFrom}–${contestTo}`,
+  /** «12/19–20», for a button. */
+  contestNumbers: `${month}/${contestFrom}–${contestTo}`,
   /** «2026 оны 12 дугаар сарын 2–14-нд бүртгэж, 19–20-нд сорилго зохион байгуулна. Бүртгэл 14-нд 18:00 цагт хаагдана.» */
   sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestFrom}–${contestTo}-нд сорилго зохион байгуулна. Бүртгэл ${closing}.`,
 };

@@ -53,23 +53,25 @@ export function HeroScene() {
         />
       </div>
 
-      <h2 className="relative z-10 rounded-t-2xl rounded-b-md bg-sky px-4 py-2.5 text-center text-[clamp(0.9375rem,3.6cqw,1.125rem)] leading-tight font-semibold text-paper">
-        {hero.skillsTitle}
-      </h2>
-      <ul className="mt-1.5 grid grid-cols-2 gap-1.5 @lg:grid-cols-3">
-        {benefits.items.map((skill, i) => (
-          <li
-            key={skill.name}
-            className={cn(
-              "flex min-h-15 items-center gap-2.5 rounded-md px-3 py-2 font-display text-[0.9375rem] leading-tight font-semibold text-sky",
-              i === 0 ? "bg-gold" : "bg-paper",
-            )}
-          >
-            <SkillIcon name={skill.icon} className="size-6.5" />
-            {skill.name}
-          </li>
-        ))}
-      </ul>
+      <div className="relative z-10 rounded-2xl bg-paper p-3 pt-3.5">
+        <h2 className="text-center text-[clamp(0.9375rem,3.6cqw,1.125rem)] leading-tight font-semibold text-sky">
+          {hero.skillsTitle}
+        </h2>
+        <ul className="mt-2.5 grid grid-cols-2 gap-x-1.5 gap-y-1 @lg:grid-cols-3">
+          {benefits.items.map((skill, i) => (
+            <li
+              key={skill.name}
+              className={cn(
+                "flex min-h-13 items-center gap-2.5 rounded-xl px-2.5 py-1.5 font-display text-[0.9375rem] leading-tight font-semibold text-sky",
+                i === 0 && "bg-gold",
+              )}
+            >
+              <SkillIcon name={skill.icon} className="size-6.5" />
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

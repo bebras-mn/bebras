@@ -128,48 +128,52 @@ export function GET() {
       <div
         style={{
           display: "flex",
-          justifyContent: "center",
-          padding: "8px 0 11px",
-          borderRadius: "20px 20px 6px 6px",
-          background: color.sky,
-          color: color.paper,
-          fontSize: 32,
+          flexDirection: "column",
+          padding: "12px 16px 14px",
+          borderRadius: 28,
+          background: color.paper,
         }}
       >
-        {pages.home.hero.skillsTitle}
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-        {pages.home.benefits.items.map((skill, i) => (
-          <div
-            key={skill.name}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 18,
-              width: 365,
-              height: 98,
-              padding: "0 20px",
-              borderRadius: 8,
-              background: i === 0 ? color.gold : color.paper,
-              fontSize: 32,
-              lineHeight: 1.15,
-            }}
-          >
-            <svg
-              width="50"
-              height="50"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke={color.sky}
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        <div
+          style={{ display: "flex", justifyContent: "center", fontSize: 32 }}
+        >
+          {pages.home.hero.skillsTitle}
+        </div>
+        <div
+          style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}
+        >
+          {pages.home.benefits.items.map((skill, i) => (
+            <div
+              key={skill.name}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 18,
+                width: 356,
+                height: 92,
+                padding: "0 18px",
+                borderRadius: 18,
+                background: i === 0 ? color.gold : color.paper,
+                fontSize: 32,
+                lineHeight: 1.15,
+              }}
             >
-              {skillIcons[skill.icon]}
-            </svg>
-            <div style={{ display: "flex", flex: 1 }}>{skill.name}</div>
-          </div>
-        ))}
+              <svg
+                width="50"
+                height="50"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={color.sky}
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {skillIcons[skill.icon]}
+              </svg>
+              <div style={{ display: "flex", flex: 1 }}>{skill.name}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>,
     { width: 1200, height: 630, fonts },

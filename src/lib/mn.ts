@@ -20,8 +20,8 @@ export function ordinal(n: number) {
 
 /**
  * A range takes the suffix of its last number: «3–4 дүгээр анги»,
- * «11–12 дугаар анги».
+ * «11–12 дугаар анги». One grade is just «2 дугаар анги».
  */
 export function ordinalRange(from: number, to: number) {
-  return `${from}–${to} ${ordinalSuffix(to)}`;
+  return from === to ? ordinal(to) : `${from}–${to} ${ordinalSuffix(to)}`;
 }

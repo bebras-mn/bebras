@@ -22,7 +22,7 @@ export const points: Record<Difficulty, { right: number; wrong: number }> = {
 
 export type ContestRules = typeof contest.younger;
 
-/** Grades 1–4. */
+/** Grades 2–4. */
 export const younger = contest.younger;
 
 /**

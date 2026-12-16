@@ -15,10 +15,10 @@ function nowrap(text: string) {
   return <span className="whitespace-nowrap">{text}</span>;
 }
 
-/** «1–4 анги 40 минут», plus 5–12 once its time is approved. */
+/** «2–4 анги 40 минут», plus 5–12 once its time is approved. */
 function minutesByGrade() {
   return [
-    younger.minutes !== undefined && `1–4 анги ${younger.minutes} минут`,
+    younger.minutes !== undefined && `2–4 анги ${younger.minutes} минут`,
     older.minutes !== undefined && `5–12 анги ${older.minutes} минут`,
   ]
     .filter(Boolean)
@@ -43,6 +43,7 @@ export const textVars = {
   contestDates: schedule.contest,
   registrationDays: schedule.registrationShort,
   contestDays: schedule.contestShort,
+  contestNumbers: schedule.contestNumbers,
   registrationOpens: schedule.opens,
   registrationCloses: schedule.closingTime,
   youngerTasks: taskCount(younger),

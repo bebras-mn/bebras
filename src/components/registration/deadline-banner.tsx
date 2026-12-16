@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
-  directLink,
   type Registration,
   type RegistrationStatus,
   splitMinutes,
@@ -19,12 +17,11 @@ import {
   useRegistrationStatus,
 } from "./use-registration-status";
 
-/** The banner's words (general.json `banner` and `buttons`). */
+/** The banner's words (general.json `banner`). */
 export type BannerText = {
   /** What it says at each stage of the schedule; an empty one hides it. */
   stages: Record<RegistrationStatus, string | undefined>;
   counter: CounterText;
-  buttons: { register: string; contest: string };
 };
 
 type CounterText = {
@@ -52,37 +49,20 @@ export function DeadlineBanner({
   const status = useRegistrationStatus(registration, built);
   const minutes = useMinutesLeft(registration);
   const onTaskPage = useOnTaskPage();
-  const link = directLink(status, registration);
 
   const message = text.stages[status];
   if (!message || onTaskPage) return null;
 
   return (
     <aside className="bg-gold text-ink">
-      <Container className="flex min-h-13 items-center justify-between gap-4 py-2 lg:py-1">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link
-            href="/register"
-            className="font-display text-[0.9375rem] font-bold hover:underline hover:underline-offset-4 sm:text-base"
-          >
-            {message}
-          </Link>
-          {status === "open" && (
-            <Counter minutes={minutes} text={text.counter} />
-          )}
-        </div>
-        {/* On phones the bar at the bottom of the screen has the button. */}
-        {link && (
-          <a
-            href={link.href}
-            className={buttonVariants({
-              className:
-                "hidden min-h-11 shrink-0 px-4 text-base sm:inline-flex",
-            })}
-          >
-            {text.buttons[link.label]}
-          </a>
-        )}
+      <Container className="flex min-h-11 flex-wrap items-center gap-x-6 gap-y-1 py-2">
+        <Link
+          href="/register"
+          className="font-display text-[0.9375rem] font-bold hover:underline hover:underline-offset-4 sm:text-base"
+        >
+          {message}
+        </Link>
+        {status === "open" && <Counter minutes={minutes} text={text.counter} />}
       </Container>
     </aside>
   );

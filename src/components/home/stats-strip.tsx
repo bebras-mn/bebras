@@ -20,7 +20,7 @@ export function StatsStrip() {
           height={globe.height}
           className="h-auto w-24 shrink-0 sm:w-28"
         />
-        <ul className="grid flex-1 gap-4 sm:grid-cols-[repeat(3,auto)] sm:justify-between sm:gap-8">
+        <ul className="grid flex-1 gap-4 sm:grid-cols-3 sm:gap-8 lg:grid-cols-[1fr_1fr_auto]">
           {pages.home.stats.map((stat) => (
             <li key={stat.figure}>
               <p className="font-display text-[1.375rem] leading-tight font-bold text-sky lg:text-[1.75rem]">

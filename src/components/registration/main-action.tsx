@@ -8,13 +8,15 @@ import {
   type Registration,
   type RegistrationStatus,
 } from "@/lib/registration-status";
+import { cn } from "@/lib/utils";
 
 import { useRegistrationStatus } from "./use-registration-status";
 
 /**
- * The orange button on the home page: straight to the contest system when its
- * link is set, to the registration form while registration is open, otherwise
- * to Бүртгэл. It follows today's date in the browser.
+ * The orange button on the home page. While registration or the contest is
+ * open it goes straight there. Between the two it gives the contest days and
+ * leads to the instructions; afterwards it says the results are coming and
+ * leads to what each student receives. It follows today's date in the browser.
  */
 export function MainAction({
   registration,
@@ -25,19 +27,32 @@ export function MainAction({
   /** The status when the page was built. */
   built: RegistrationStatus;
   /** The button words (general.json `buttons`). */
-  labels: { register: string; contest: string };
+  labels: Record<"register" | "contest" | "closed" | "after", string>;
 }) {
-  const link = directLink(
-    useRegistrationStatus(registration, built),
-    registration,
-  );
+  const status = useRegistrationStatus(registration, built);
+  const link = directLink(status, registration);
   const accent = buttonVariants({ variant: "accent" });
 
-  return link ? (
-    <a href={link.href} className={accent}>
-      {labels[link.label]}
-    </a>
-  ) : (
+  // On phones the bar at the bottom of the screen has this one.
+  if (link)
+    return (
+      <a href={link.href} className={cn(accent, "hidden sm:inline-flex")}>
+        {labels[link.label]}
+      </a>
+    );
+  if (status === "closed" || status === "contest")
+    return (
+      <Link href="/contest/instructions" className={accent}>
+        {labels.closed}
+      </Link>
+    );
+  if (status === "after")
+    return (
+      <Link href="/contest/awards" className={accent}>
+        {labels.after}
+      </Link>
+    );
+  return (
     <Link href="/register" className={accent}>
       {labels.register}
     </Link>

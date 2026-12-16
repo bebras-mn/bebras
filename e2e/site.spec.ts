@@ -297,28 +297,24 @@ test.describe("registration follows today's date in the browser", () => {
 
       await open(page, "/");
       const main = page.getByRole("main");
-      if (status === "open" && registration.registrationLink) {
-        await expect(
-          main.getByRole("link", {
-            name: general.buttons.register,
-            exact: true,
-          }),
-        ).toHaveAttribute("href", registration.registrationLink);
-      } else if (status === "contest" && registration.contestLink) {
-        await expect(
-          main.getByRole("link", {
-            name: general.buttons.contest,
-            exact: true,
-          }),
-        ).toHaveAttribute("href", registration.contestLink);
-      } else {
-        await expect(
-          main.getByRole("link", {
-            name: general.buttons.register,
-            exact: true,
-          }),
-        ).toHaveAttribute("href", "/register");
-      }
+      const [label, href] = {
+        before: [general.buttons.register, "/register"],
+        open: [general.buttons.register, registration.registrationLink],
+        closed: [
+          general.buttons.closed.replace(
+            "{contestNumbers}",
+            `${month}/${registration.contestFrom}–${registration.contestTo}`,
+          ),
+          "/contest/instructions",
+        ],
+        contest: [general.buttons.contest, registration.contestLink],
+        after: [general.buttons.after, "/contest/awards"],
+      }[status];
+      const button = main.getByRole("link", { name: label, exact: true });
+      // On phones the bar below is the only register or contest button.
+      if (isMobile && (status === "open" || status === "contest"))
+        await expect(button).toHaveCount(0);
+      else await expect(button).toHaveAttribute("href", href);
 
       // On phones the same button stays at the bottom of the screen.
       const bar = page.locator("footer ~ div").getByRole("link", {

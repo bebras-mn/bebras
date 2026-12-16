@@ -17,6 +17,11 @@ import { fill, Rich, RichInline } from "@/lib/rich-text";
 
 const home = pages.home;
 
+const buttonLabels = {
+  ...general.buttons,
+  closed: fill(general.buttons.closed, textVars),
+};
+
 export default function HomePage() {
   return (
     <>
@@ -31,10 +36,7 @@ export default function HomePage() {
           <p className="max-w-[52ch] text-ink-soft">
             <RichInline text={home.categories.text} vars={vars} />
           </p>
-          <p className="flex flex-wrap gap-x-6">
-            <MoreLink href="/contest">{home.categories.more}</MoreLink>
-            <MoreLink href="/tasks">{home.categories.allTasks}</MoreLink>
-          </p>
+          <MoreLink href="/tasks">{home.categories.allTasks}</MoreLink>
         </div>
         <div className="mt-5">
           <GradePicker labelledBy="grades" />
@@ -61,7 +63,7 @@ export default function HomePage() {
       <Teachers />
 
       <Container className="mt-20 grid gap-10 md:grid-cols-2 md:gap-16 lg:mt-24">
-        <div className="border-t-2 border-ink pt-5">
+        <div className="border-t border-line pt-5">
           <h2 className="text-[1.5rem] font-semibold">{home.schedule.title}</h2>
           <p className="mt-2 max-w-[46ch]">
             <RichInline text={home.schedule.text} vars={vars} />
@@ -70,7 +72,7 @@ export default function HomePage() {
             {home.schedule.more}
           </MoreLink>
         </div>
-        <div className="border-t-2 border-ink pt-5">
+        <div className="border-t border-line pt-5">
           <h2 className="text-[1.5rem] font-semibold">{home.parents.title}</h2>
           <p className="mt-2 max-w-[46ch]">
             <RichInline text={home.parents.text} vars={vars} />
@@ -89,12 +91,13 @@ function Hero() {
     <section className="relative overflow-hidden bg-sky-pale">
       <Container className="relative z-10 grid gap-6 pt-8 pb-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-8 md:pt-9 md:pb-16">
         <div>
-          {/* Slogan and layout from the brand system (BR03, WP2.1). */}
-          <h1 className="max-w-[16ch] text-[clamp(2.25rem,5vw,2.5rem)] leading-tight font-bold tracking-tight">
-            {siteConfig.slogan}
-          </h1>
-          <p className="mt-4 max-w-[22ch] font-display text-[clamp(1.375rem,2.6vw,1.875rem)] leading-snug font-medium text-sky">
+          {/* What the site is about comes first, then the brand slogan
+              (BR03, WP2.1). The sizes keep the headline on two lines. */}
+          <h1 className="text-[clamp(1.5rem,7.8vw,2.5rem)] leading-tight font-bold tracking-tight text-balance md:text-[clamp(1.75rem,3.9vw,2.5rem)]">
             {siteConfig.tagline}
+          </h1>
+          <p className="mt-3 font-display text-[clamp(1.25rem,2.4vw,1.625rem)] leading-snug font-medium text-sky">
+            {siteConfig.slogan}
           </p>
           {/* Who it is for, what it takes and when it is. */}
           <ul className="mt-5 flex flex-wrap gap-2">
@@ -107,14 +110,11 @@ function Hero() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 max-w-[44ch] text-lg text-ink-soft">
-            <RichInline text={home.hero.text} vars={vars} />
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <MainAction
               registration={registration}
               built={registrationStatus()}
-              labels={general.buttons}
+              labels={buttonLabels}
             />
             <Link href="/tasks" className={buttonVariants()}>
               {home.hero.tasksButton}
