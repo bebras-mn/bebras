@@ -26,9 +26,8 @@ export type ContestRules = typeof contest.younger;
 export const younger = contest.younger;
 
 /**
- * Grades 5–12. Not approved yet (WP2.4 section 05): the time (the format table
- * proposes 50 minutes) and the starting score (proposed 54; lowest 0, highest
- * 216).
+ * Grades 5–12. Since 18 December the same tasks and time as 2–4 (the
+ * organiser); the starting score is not given yet.
  */
 export const older = contest.older;
 

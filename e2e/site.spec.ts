@@ -201,7 +201,9 @@ test("choosing a grade shows its tasks, time and instructions", async ({
   await grade.click();
   await expect(grade).toHaveAttribute("aria-selected", "true");
   await expect(panel).toHaveCount(1);
-  await expect(panel).toContainText("18 бодлого");
+  await expect(panel).toContainText(
+    `${read("contest.json").older.perLevel * 3} бодлого`,
+  );
   await expect(panel.getByRole("link", { name: chosen })).toBeVisible();
   await expect(panel.getByRole("link", { name: first })).toHaveCount(0);
 
