@@ -26,8 +26,9 @@ export type ContestRules = typeof contest.younger;
 export const younger = contest.younger;
 
 /**
- * Grades 5–12. Since 18 December the same tasks and time as 2–4 (the
- * organiser); the starting score is not given yet.
+ * Grades 5–12. Since 18 December the same as 2–4: tasks and time from the
+ * organiser; the 45-point start follows the same rule (all wrong gives 0),
+ * still to be confirmed by the organiser.
  */
 export const older = contest.older;
 
