@@ -15,7 +15,8 @@ import { useRegistrationStatus } from "./use-registration-status";
 /**
  * The orange button on the home page. While registration or the contest is
  * open it goes straight there. Between the two it gives the contest days and
- * leads to the instructions; afterwards it says the results are coming and
+ * leads to the contest site, where students sign in with the code they got at
+ * registration (the instructions page while that link is missing); afterwards it says the results are coming and
  * leads to what each student receives. It follows today's date in the browser.
  */
 export function MainAction({
@@ -38,6 +39,12 @@ export function MainAction({
     return (
       <a href={link.href} className={cn(accent, "hidden sm:inline-flex")}>
         {labels[link.label]}
+      </a>
+    );
+  if (status === "closed" && registration.contestUrl)
+    return (
+      <a href={registration.contestUrl} className={accent}>
+        {labels.closed}
       </a>
     );
   if (status === "closed" || status === "contest")

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import {
   type Registration,
@@ -22,6 +23,8 @@ export type BannerText = {
   /** What it says at each stage of the schedule; an empty one hides it. */
   stages: Record<RegistrationStatus, string | undefined>;
   counter: CounterText;
+  /** The contest site button (general.json `buttons.contest`). */
+  contestButton: string;
 };
 
 type CounterText = {
@@ -33,7 +36,8 @@ type CounterText = {
 
 /**
  * The strip above the menu: what is next in the schedule, with the time left
- * while registration is open. It follows the date in the visitor's browser, so
+ * while registration is open, and a button to the contest site from the close
+ * of registration to the end of the contest. It follows the date in the visitor's browser, so
  * it changes over on its own at every stage.
  */
 export function DeadlineBanner({
@@ -53,16 +57,39 @@ export function DeadlineBanner({
   const message = text.stages[status];
   if (!message || onTaskPage) return null;
 
+  // From the close of registration to the end of the contest, students sign
+  // in on the contest site. On the contest days phones have it in the bar at
+  // the bottom instead.
+  const contestSite =
+    (status === "closed" || status === "contest") && registration.contestUrl;
+
   return (
     <aside className="bg-gold text-ink">
-      <Container className="flex min-h-11 flex-wrap items-center gap-x-6 gap-y-1 py-2">
-        <Link
-          href="/register"
-          className="font-display text-[0.9375rem] font-bold hover:underline hover:underline-offset-4 sm:text-base"
-        >
-          {message}
-        </Link>
-        {status === "open" && <Counter minutes={minutes} text={text.counter} />}
+      <Container className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <Link
+            href="/register"
+            className="font-display text-[0.9375rem] font-bold hover:underline hover:underline-offset-4 sm:text-base"
+          >
+            {message}
+          </Link>
+          {status === "open" && (
+            <Counter minutes={minutes} text={text.counter} />
+          )}
+        </div>
+        {contestSite && (
+          <a
+            href={contestSite}
+            className={buttonVariants({
+              className: cn(
+                "min-h-11 shrink-0 px-4 text-base",
+                status === "contest" && "hidden sm:inline-flex",
+              ),
+            })}
+          >
+            {text.contestButton}
+          </a>
+        )}
       </Container>
     </aside>
   );

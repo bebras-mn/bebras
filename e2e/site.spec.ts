@@ -295,6 +295,19 @@ test.describe("registration follows today's date in the browser", () => {
         await expect(counter).toHaveCount(0);
       }
 
+      // From closing to the end of the contest the strip leads to the contest
+      // site, except on phones on the contest days, where the bar has it.
+      const contestSite = banner.getByRole("link", {
+        name: general.buttons.contest,
+        exact: true,
+      });
+      if (status === "closed" || (status === "contest" && !isMobile))
+        await expect(contestSite).toHaveAttribute(
+          "href",
+          registration.contestLink,
+        );
+      else await expect(contestSite).toHaveCount(0);
+
       await open(page, "/");
       const main = page.getByRole("main");
       const [label, href] = {
@@ -305,7 +318,7 @@ test.describe("registration follows today's date in the browser", () => {
             "{contestNumbers}",
             `${month}/${registration.contestFrom}–${registration.contestTo}`,
           ),
-          "/contest/instructions",
+          registration.contestLink,
         ],
         contest: [general.buttons.contest, registration.contestLink],
         after: [general.buttons.after, "/contest/awards"],

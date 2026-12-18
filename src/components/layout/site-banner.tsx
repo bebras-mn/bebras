@@ -26,6 +26,7 @@ export function SiteBanner() {
             after: say(stages.after),
           },
           counter,
+          contestButton: general.buttons.contest,
         }}
       />
     </Suspense>
