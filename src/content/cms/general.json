@@ -9,7 +9,7 @@
   "banner": {
     "before": "Бүртгэл {registrationOpens}-нд эхэлнэ",
     "open": "Бүртгэл {registrationCloses} хаагдана",
-    "closed": "Сорилго {contestDays}-нд {contestTime} цагт болно",
+    "closed": "Сорилго {contestDays}-нд {contestTime} цагт цахимаар болно",
     "contest": "Сорилго болж байна",
     "after": "Сорилгын дүн удахгүй гарна",
     "counter": {
