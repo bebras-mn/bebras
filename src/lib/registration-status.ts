@@ -14,9 +14,11 @@ export type ScheduleDays = {
   /** Registration opens on its first day and closes on its last, "HH:MM". */
   opensAt: string;
   closesAt: string;
-  /** The contest, first and last day. */
+  /** The contest, first and last day (the same for a one-day contest). */
   contestFrom: number;
   contestTo: number;
+  /** The contest starts at this time on its first day, "HH:MM". */
+  contestAt: string;
 };
 
 export type RegistrationStatus =
@@ -30,8 +32,8 @@ function moment(days: ScheduleDays, day: number, time = "00:00") {
 
 /**
  * Which part of the schedule `now` falls in. Registration runs from its
- * opening time to its closing time; the contest days run midnight to
- * midnight, Mongolian time.
+ * opening time to its closing time; the contest from its starting time on its
+ * first day to midnight after its last day, Mongolian time.
  */
 export function registrationStatus(
   days: ScheduleDays,
@@ -40,7 +42,7 @@ export function registrationStatus(
   const time = now.getTime();
   if (time < moment(days, days.opens, days.opensAt)) return "before";
   if (time < moment(days, days.closes, days.closesAt)) return "open";
-  if (time < moment(days, days.contestFrom)) return "closed";
+  if (time < moment(days, days.contestFrom, days.contestAt)) return "closed";
   if (time < moment(days, days.contestTo + 1)) return "contest";
   return "after";
 }
@@ -58,6 +60,11 @@ export function directLink(
   if (status === "contest" && contestUrl)
     return { href: contestUrl, label: "contest" };
   return undefined;
+}
+
+/** «26» for one day, «19–20» for several. */
+export function dayRange(from: number, to: number) {
+  return from === to ? String(from) : `${from}–${to}`;
 }
 
 /**

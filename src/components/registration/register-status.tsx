@@ -17,10 +17,12 @@ export type RegisterStatusText = {
   registrationTile: string;
   contestTile: string;
   buttons: { register: string; contest: string };
-  /** «2026 оны 12 дугаар сарын», «2–14» and «19–20». */
+  /** «2026 оны 12 дугаар сарын», «2–23» and «26». */
   month: string;
   registrationDays: string;
   contestDays: string;
+  /** «26-нд 10:00 цагт эхэлнэ», under the contest day. */
+  starting: string;
   /** «14-нд 18:00 цагт хаагдана», under the registration days. */
   closing: string;
 };
@@ -81,6 +83,7 @@ export function RegisterStatus({
           label={text.contestTile}
           month={text.month}
           days={text.contestDays}
+          note={text.starting}
           now={status === "contest"}
         />
       </ol>

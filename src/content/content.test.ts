@@ -274,6 +274,7 @@ describe("schema", () => {
       ...days,
       contestFrom: 19,
       contestTo: 20,
+      contestAt: "10:00",
       registrationLink: "forms.gle/abc",
       contestLink: "",
     });
@@ -291,6 +292,7 @@ describe("schema", () => {
       closesAt: "18:00",
       contestFrom: 19,
       contestTo: 20,
+      contestAt: "10:00",
     };
     const ok = (change: object) =>
       schema.registration.safeParse({ ...days, ...change }).success;
@@ -298,5 +300,7 @@ describe("schema", () => {
     expect(ok({ closes: 20 })).toBe(false);
     expect(ok({ closes: 2, closesAt: "08:00" })).toBe(false);
     expect(ok({ opensAt: "9:00" })).toBe(false);
+    expect(ok({ contestFrom: 20, contestTo: 20 })).toBe(true);
+    expect(ok({ contestAt: "10" })).toBe(false);
   });
 });

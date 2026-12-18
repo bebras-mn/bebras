@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  dayRange,
   minutesLeft,
   registrationStatus,
   splitMinutes,
@@ -15,6 +16,7 @@ const days = {
   closesAt: "18:00",
   contestFrom: 19,
   contestTo: 20,
+  contestAt: "10:00",
 };
 
 /** A moment in Ulaanbaatar time (UTC+8). */
@@ -28,7 +30,8 @@ describe("registrationStatus", () => {
     [14, "17:59", "open"],
     [14, "18:00", "closed"],
     [18, "23:59", "closed"],
-    [19, "00:00", "contest"],
+    [19, "09:59", "closed"],
+    [19, "10:00", "contest"],
     [20, "23:59", "contest"],
     [21, "00:00", "after"],
   ] as const)("12/%i %s in Ulaanbaatar is %s", (day, time, status) => {
@@ -47,6 +50,13 @@ describe("minutesLeft", () => {
     [19, "12:00", undefined],
   ] as const)("12/%i %s leaves %s", (day, time, minutes) => {
     expect(minutesLeft(days, ulaanbaatar(day, time))).toBe(minutes);
+  });
+});
+
+describe("dayRange", () => {
+  it("writes one day once", () => {
+    expect(dayRange(26, 26)).toBe("26");
+    expect(dayRange(19, 20)).toBe("19–20");
   });
 });
 

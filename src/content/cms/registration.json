@@ -5,8 +5,9 @@
   "month": 12,
   "opens": 2,
   "opensAt": "09:00",
-  "closes": 17,
+  "closes": 23,
   "closesAt": "18:00",
-  "contestFrom": 19,
-  "contestTo": 20
+  "contestFrom": 26,
+  "contestAt": "10:00",
+  "contestTo": 26
 }

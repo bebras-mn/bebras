@@ -50,6 +50,7 @@ export default function RegisterPage() {
               registrationDays: schedule.registrationDays,
               closing: schedule.closing,
               contestDays: schedule.contestDays,
+              starting: schedule.starting,
             }}
           />
         </section>

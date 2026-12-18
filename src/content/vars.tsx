@@ -44,6 +44,7 @@ export const textVars = {
   registrationDays: schedule.registrationShort,
   contestDays: schedule.contestShort,
   contestNumbers: schedule.contestNumbers,
+  contestTime: registration.contestAt,
   registrationOpens: schedule.opens,
   registrationCloses: schedule.closingTime,
   youngerTasks: taskCount(younger),

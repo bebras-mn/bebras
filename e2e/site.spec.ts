@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
 import {
+  dayRange,
   minutesLeft,
   registrationStatus,
   splitMinutes,
@@ -316,7 +317,7 @@ test.describe("registration follows today's date in the browser", () => {
         closed: [
           general.buttons.closed.replace(
             "{contestNumbers}",
-            `${month}/${registration.contestFrom}–${registration.contestTo}`,
+            `${month}/${dayRange(registration.contestFrom, registration.contestTo)}`,
           ),
           registration.contestLink,
         ],

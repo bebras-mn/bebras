@@ -1,6 +1,7 @@
 import { registration as data } from "@/content";
 import { ordinal } from "@/lib/mn";
 import {
+  dayRange,
   type Registration,
   registrationStatus as statusOn,
 } from "@/lib/registration-status";
@@ -39,10 +40,19 @@ export const registration: Registration = {
   closesAt: data.closesAt,
   contestFrom: data.contestFrom,
   contestTo: data.contestTo,
+  contestAt: data.contestAt,
 };
 
-const { year, month, opens, closes, closesAt, contestFrom, contestTo } =
-  registration;
+const {
+  year,
+  month,
+  opens,
+  closes,
+  closesAt,
+  contestFrom,
+  contestTo,
+  contestAt,
+} = registration;
 
 /** «12 дугаар сарын» */
 const monthOf = `${ordinal(month)} сарын`;
@@ -50,6 +60,9 @@ const monthOf = `${ordinal(month)} сарын`;
 /** «17-нд 18:00 цагт»: people would otherwise count the whole day. */
 const closingTime = `${closes}-нд ${closesAt} цагт`;
 const closing = `${closingTime} хаагдана`;
+
+/** «26» or «19–20» */
+const contestDays = dayRange(contestFrom, contestTo);
 
 export const schedule = {
   /** «2026 оны 12 дугаар сарын 3» */
@@ -62,19 +75,21 @@ export const schedule = {
   closingTime,
   /** «17-нд 18:00 цагт хаагдана» */
   closing,
-  /** «19–20» */
-  contestDays: `${contestFrom}–${contestTo}`,
-  /** «2026 оны 12 дугаар сарын 2–14» */
+  /** «26» or «19–20» */
+  contestDays,
+  /** «26-нд 10:00 цагт эхэлнэ», under the contest day. */
+  starting: `${contestFrom}-нд ${contestAt} цагт эхэлнэ`,
+  /** «2026 оны 12 дугаар сарын 2–23» */
   registration: `${year} оны ${monthOf} ${opens}–${closes}`,
-  /** «2026 оны 12 дугаар сарын 19–20» */
-  contest: `${year} оны ${monthOf} ${contestFrom}–${contestTo}`,
-  /** «12 дугаар сарын 2–17», «12 дугаар сарын 19–20»: without the year. */
+  /** «2026 оны 12 дугаар сарын 26» */
+  contest: `${year} оны ${monthOf} ${contestDays}`,
+  /** «12 дугаар сарын 2–23», «12 дугаар сарын 26»: without the year. */
   registrationShort: `${monthOf} ${opens}–${closes}`,
-  contestShort: `${monthOf} ${contestFrom}–${contestTo}`,
-  /** «12/19–20», for a button. */
-  contestNumbers: `${month}/${contestFrom}–${contestTo}`,
-  /** «2026 оны 12 дугаар сарын 2–14-нд бүртгэж, 19–20-нд сорилго зохион байгуулна. Бүртгэл 14-нд 18:00 цагт хаагдана.» */
-  sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestFrom}–${contestTo}-нд сорилго зохион байгуулна. Бүртгэл ${closing}.`,
+  contestShort: `${monthOf} ${contestDays}`,
+  /** «12/26», for a button. */
+  contestNumbers: `${month}/${contestDays}`,
+  /** «2026 оны 12 дугаар сарын 2–23-нд бүртгэж, 26-нд 10:00 цагт сорилго зохион байгуулна. Бүртгэл 23-нд 18:00 цагт хаагдана.» */
+  sentence: `${year} оны ${monthOf} ${opens}–${closes}-нд бүртгэж, ${contestDays}-нд ${contestAt} цагт сорилго зохион байгуулна. Бүртгэл ${closing}.`,
 };
 
 /** Which part of the schedule today falls in (Mongolian time). */

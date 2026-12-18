@@ -204,6 +204,7 @@ export const registration = z
     closesAt: time,
     contestFrom: z.number().int().min(1).max(31),
     contestTo: z.number().int().min(1).max(31),
+    contestAt: time,
   })
   .refine(
     (r) =>
